@@ -32,6 +32,8 @@ pub struct AppConfig {
     pub animation: Option<crate::animation::RevealStyle>,
     /// Replace identifying values in the output (for public screenshots).
     pub redact: bool,
+    /// Keep repainting after the first frame instead of settling.
+    pub live: bool,
     /// Skip expensive probes for a near-instant render.
     pub fast: bool,
     /// Render with retro arcade styling.
@@ -58,6 +60,7 @@ impl Default for AppConfig {
             animation: None,
             fast: false,
             redact: false,
+            live: false,
             retro: true,
             icons: true,
             custom_logo: None,
@@ -240,6 +243,11 @@ pub struct RuntimeConfig {
     pub fast: bool,
     /// Scrub identifying values before the output is printed.
     pub redact: bool,
+    /// Whether to keep repainting after the first frame.
+    pub live: bool,
+    /// Frame counter for `--live`: the renderer brightens the logo line that
+    /// matches it, so the picture keeps moving instead of settling.
+    pub live_phase: Option<u32>,
     pub watch: bool,
     pub watch_interval: u64,
 }

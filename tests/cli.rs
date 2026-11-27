@@ -652,8 +652,8 @@ fn retro_adds_arcade_flair_without_replacing_fetch_layout() {
     assert!(t.contains("[CPU]"), "CPU row must remain: {t}");
     // arcade elements layered on top
     assert!(
-        t.contains('\u{25ae}') && t.contains('\u{25af}'),
-        "arcade LED usage meter expected in the output: {t}"
+        t.contains('\u{25b0}') && t.contains('\u{25b1}'),
+        "arcade energy meter expected in the output: {t}"
     );
 
     let normal = Command::cargo_bin("hyprfetch")
@@ -672,7 +672,7 @@ fn retro_adds_arcade_flair_without_replacing_fetch_layout() {
         .stdout
         .clone();
     let n = String::from_utf8(normal).unwrap();
-    assert!(!n.contains("═"), "--no-retro must drop the CRT rule");
+    assert!(!n.contains('▀'), "--no-retro must drop the pixel rule");
 }
 
 #[test]
@@ -686,7 +686,7 @@ fn arcade_style_is_the_default() {
         .stdout
         .clone();
     let t = String::from_utf8(output).unwrap();
-    assert!(t.contains("═"), "CRT rule should be on by default: {t}");
+    assert!(t.contains('▀'), "pixel rule should be on by default: {t}");
 
     // --no-retro restores the plain fetch look
     let plain = Command::cargo_bin("hyprfetch")

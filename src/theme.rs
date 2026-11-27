@@ -123,13 +123,14 @@ macro_rules! theme_catalog {
 
 theme_catalog! {
     // 80s/90s arcade CRT, matched to Cppuccino's arcade theme:
-    // Ice-blue coin-op: light blue #8ecbff, electric aqua #7ef5e0 and ice
-    // white #e6f0ff on a deep navy #0a1020. Identity keys take the light blue,
-    // meters the glowing aqua, and the session block a muted periwinkle /
-    // steel blue so it recedes instead of shouting.
+    // Neon coin-op: electric cyan #35d6ff, glowing aqua #22f5c8 and ice white
+    // #d6ecff on near-black navy #08101e. Identity keys take the cyan, meters
+    // the aqua, and the session block a violet / steel blue so it recedes
+    // instead of shouting. Saturation is pushed on purpose — this palette is
+    // meant to look like a lit cabinet, not a muted terminal theme.
     Arcade => "arcade",
-        fg: "#e6f0ff", bg: "#0a1020", muted: "#6e8199",
-        accents: ["#8ecbff", "#7ef5e0", "#7ef5e0", "#a8d8ff", "#a8d8ff", "#b8b0ff", "#8fa8c8", "#8ecbff"],
+        fg: "#d6ecff", bg: "#08101e", muted: "#5a7290",
+        accents: ["#35d6ff", "#22f5c8", "#22f5c8", "#6ee7ff", "#6ee7ff", "#a78bfa", "#4a6b8a", "#35d6ff"],
         mono: false;
     Hypr => "hypr",
         fg: "#c0caf5", bg: "#1a1b26", muted: "#565f89",
@@ -273,8 +274,8 @@ mod tests {
             (PaletteName::Kanagawa, "#dcd7ba", "#1f1f28"),
             (PaletteName::Monokai, "#f8f8f2", "#272822"),
             (PaletteName::Material, "#eeffff", "#212121"),
-            // Arcade coin-op: ice white on deep navy with light-blue accents.
-            (PaletteName::Arcade, "#e6f0ff", "#0a1020"),
+            // Neon coin-op: ice white on near-black navy with cyan accents.
+            (PaletteName::Arcade, "#d6ecff", "#08101e"),
             (PaletteName::Github, "#c9d1d9", "#0d1117"),
         ];
         for (palette, foreground, background) in ground_truth {

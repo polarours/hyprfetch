@@ -5,6 +5,7 @@ use hyprfetch::cli::CliArgs;
 use hyprfetch::config;
 use hyprfetch::logo::LogoPreset;
 use hyprfetch::model::{ModuleId, PaletteName};
+use hyprfetch::util;
 
 fn main() -> Result<()> {
     let cli = CliArgs::parse();
@@ -39,6 +40,14 @@ fn main() -> Result<()> {
             println!("{preset}");
         }
         return Ok(());
+    }
+
+    // One frame by default, so the prompt is never held and a background
+    // repaint can never collide with a command's output. --live opts into the
+    // animation, which owns the screen until Ctrl+C.
+    if cli.live && util::stdout_is_tty() {
+        let fps = cli.fps;
+        return App::new().run_live(cli, fps);
     }
 
     if cli.watch {

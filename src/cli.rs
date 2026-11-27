@@ -85,6 +85,17 @@ pub struct CliArgs {
     /// before printing. Use it before a screenshot goes public.
     #[arg(long)]
     pub redact: bool,
+    /// Keep redrawing after the first frame: the logo carries a highlight that
+    /// walks down the artwork. This is already the default in a terminal; the
+    /// flag exists so a config with `live = false` can be overridden.
+    #[arg(long)]
+    pub live: bool,
+    /// Print one frame and exit, instead of animating in place.
+    #[arg(long)]
+    pub no_live: bool,
+    /// Frames per second for --live. Above ~12 the probing cost dominates.
+    #[arg(long, value_name = "FPS", default_value_t = 6)]
+    pub fps: u64,
     /// Turn the icons off: plain [LABEL] tags only, for terminals whose font
     /// lacks the Nerd Font private-use glyphs.
     #[arg(long)]

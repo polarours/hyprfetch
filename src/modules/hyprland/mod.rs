@@ -103,6 +103,8 @@ mod tests {
             json: false,
             fast: false,
             redact: false,
+            live_phase: None,
+            live: true,
             diagnostics: false,
             doctor: false,
             retro: false,

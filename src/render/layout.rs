@@ -1,6 +1,7 @@
 use crate::config::RuntimeConfig;
 use crate::logo::{self};
-use crate::model::{ModuleOutput, OutputRow, RenderStyle};
+use crate::model::{ModuleOutput, OutputRow, PaletteName, RenderStyle};
+use crate::theme;
 use crate::util::truncate_visible;
 use unicode_width::UnicodeWidthStr;
 
@@ -168,6 +169,10 @@ pub(super) fn render_split(
     for index in 0..total_lines {
         let logo_raw = raw_logo.get(index).map(String::as_str).unwrap_or("");
         let logo_padded = format!("{logo_raw:<logo_width$}");
+        // In --live the phase walks down the artwork, one row per frame.
+        let highlight = runtime
+            .live_phase
+            .map(|phase| (phase as usize) % raw_logo.len().max(1));
         let logo = style_logo(
             &logo_padded,
             logo_definition,
@@ -175,6 +180,7 @@ pub(super) fn render_split(
             colors_enabled,
             index,
             raw_logo.len(),
+            highlight,
         );
 
         if let Some(line) = right_lines.get(index) {
@@ -247,6 +253,53 @@ pub(super) fn render_rows_only(
         .collect()
 }
 
+/// The title rule as a marquee: a band of lit cells travels along the bar,
+/// two cells per frame, wrapping at the end.
+///
+/// Without colours it is a plain run of blocks; without a phase it is a static
+/// bar, so `--no-live` and redirected output look exactly like before.
+fn marquee_rule(
+    width: usize,
+    palette: PaletteName,
+    colors_enabled: bool,
+    phase: Option<u32>,
+) -> String {
+    const TRAIL: usize = 6;
+    let width = width.max(1);
+    if !colors_enabled {
+        return format!(" {}", "▀".repeat(width));
+    }
+    let colors = palette.colors();
+    let Some(phase) = phase else {
+        return format!(" {}{}\x1b[0m", theme::sgr(colors.muted), "▀".repeat(width));
+    };
+
+    // Two cells per frame: at 6 fps a forty-cell bar wraps in about three
+    // seconds, which reads as motion rather than a crawl.
+    let head = (phase as usize * 2) % width;
+    let lit = |index: usize| (index + width - head) % width < TRAIL;
+
+    // Emit one SGR per run of equal cells instead of one per cell.
+    let mut out = String::from(" ");
+    let mut index = 0;
+    while index < width {
+        let lit_here = lit(index);
+        let start = index;
+        while index < width && lit(index) == lit_here {
+            index += 1;
+        }
+        let run = "▀".repeat(index - start);
+        let colour = if lit_here {
+            colors.foreground
+        } else {
+            colors.muted
+        };
+        out.push_str(&format!("{}{}", theme::sgr(colour), run));
+    }
+    out.push_str("\x1b[0m");
+    out
+}
+
 fn render_info_lines(
     rows: Vec<RenderRow>,
     runtime: &RuntimeConfig,
@@ -262,17 +315,29 @@ fn render_info_lines(
         let title = truncate_visible(&title, title_width);
         // A short ASCII dash rule matches the understated title underline
         // fastfetch uses in screenshots (rather than a full-width box rule).
-        let rule = if runtime.retro { "═" } else { "-" }.repeat(title_width);
         lines.push(style_title(
             &format!(" {title}"),
             runtime.appearance.palette,
             colors_enabled,
         ));
-        lines.push(style_rule(
-            &format!(" {rule}"),
-            runtime.appearance.palette,
-            colors_enabled,
-        ));
+        // Under the title: a pixel rule in the arcade skin, a plain dash run
+        // otherwise. In --live the arcade rule becomes a marquee — a lit band
+        // travelling along the bar — so the header keeps moving even after the
+        // logo sweep has passed it.
+        if runtime.retro {
+            lines.push(marquee_rule(
+                title_width,
+                runtime.appearance.palette,
+                colors_enabled,
+                runtime.live_phase,
+            ));
+        } else {
+            lines.push(style_rule(
+                &format!(" {}", "-".repeat(title_width)),
+                runtime.appearance.palette,
+                colors_enabled,
+            ));
+        }
     }
 
     for row in rows {
@@ -597,6 +662,8 @@ mod tests {
             json: false,
             fast: false,
             redact: false,
+            live_phase: None,
+            live: true,
             diagnostics: false,
             doctor: false,
             retro: false,
@@ -647,6 +714,8 @@ mod tests {
             json: false,
             fast: false,
             redact: false,
+            live_phase: None,
+            live: true,
             diagnostics: false,
             doctor: false,
             retro: false,
@@ -692,6 +761,8 @@ mod tests {
             json: false,
             fast: false,
             redact: false,
+            live_phase: None,
+            live: true,
             diagnostics: false,
             doctor: false,
             retro: false,
@@ -739,6 +810,8 @@ mod tests {
             json: false,
             fast: false,
             redact: false,
+            live_phase: None,
+            live: true,
             diagnostics: false,
             doctor: false,
             retro: false,
@@ -783,6 +856,8 @@ mod tests {
             json: false,
             fast: false,
             redact: false,
+            live_phase: None,
+            live: true,
             diagnostics: false,
             doctor: false,
             retro: false,
@@ -823,6 +898,8 @@ mod tests {
             json: false,
             fast: false,
             redact: false,
+            live_phase: None,
+            live: true,
             diagnostics: false,
             doctor: false,
             retro: false,
@@ -926,6 +1003,8 @@ mod tests {
             json: false,
             fast: false,
             redact: false,
+            live_phase: None,
+            live: true,
             diagnostics: false,
             doctor: false,
             retro: false,
@@ -979,6 +1058,8 @@ mod tests {
             json: false,
             fast: false,
             redact: false,
+            live_phase: None,
+            live: true,
             diagnostics: false,
             doctor: false,
             retro: false,
@@ -1032,6 +1113,8 @@ mod tests {
             json: false,
             fast: false,
             redact: false,
+            live_phase: None,
+            live: true,
             diagnostics: false,
             doctor: false,
             retro: false,
@@ -1094,6 +1177,8 @@ mod tests {
             json: false,
             fast: false,
             redact: false,
+            live_phase: None,
+            live: true,
             diagnostics: false,
             doctor: false,
             retro: false,
@@ -1152,6 +1237,8 @@ mod tests {
             json: false,
             fast: false,
             redact: false,
+            live_phase: None,
+            live: true,
             diagnostics: false,
             doctor: false,
             retro: false,

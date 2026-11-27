@@ -112,6 +112,7 @@ hyprfetch --preset all          # every default module
 hyprfetch --fast                # near-instant render (~18 ms)
 hyprfetch --no-icons            # plain labels, for fonts without Nerd Font glyphs
 hyprfetch --redact              # scrub account, host, IPs, SSID and serials before a screenshot
+hyprfetch --live                # animate in place until Ctrl+C (owns the screen)
 hyprfetch --logo-image me.png   # draw a PNG logo (kitty / ghostty / WezTerm)
 hyprfetch --share               # rice-screenshot preset
 hyprfetch --plain               # no styling

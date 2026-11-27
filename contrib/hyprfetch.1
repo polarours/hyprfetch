@@ -102,6 +102,19 @@ exists so a config with
 .B icons = false
 can be overridden for one run.
 .TP
+.B \-\-live
+Animate after the first frame: a highlight walks down the logo and the title
+rule becomes a marquee. Runs in the foreground and owns the screen until
+Ctrl+.BR C .
+Use it in its own pane or window; a background variant cannot detect that the
+screen scrolled and would paint over a command's output.
+.TP
+.BI \-\-fps " n"
+Frames per second for
+.BR \-\-live .
+Defaults to 6; above roughly 12 the probing and rendering cost outweighs the
+extra smoothness.
+.TP
 .B \-\-redact
 Replace the values that identify the machine before printing: the account name,
 hostname, private IPv4 and MAC addresses, the Wi-Fi SSID and hardware serials.

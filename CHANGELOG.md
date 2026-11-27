@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `--live` (`--fps N`, default 6) animates after the first frame: a highlight
+  walks down the logo and the title rule becomes a marquee. It is foreground
+  only, and exits on Ctrl+C. A background variant was tried and withdrawn: the
+  loop cannot tell that the screen scrolled under it, so it eventually painted
+  the logo over a command's output. Anything that is not a terminal gets a
+  single frame.
+
+- The title rule is a marquee while `--live` runs: a band of six lit cells
+  travels along the bar, two cells per frame. Static output keeps the plain
+  pixel rule.
+- The arcade palette is pushed to neon (`#35d6ff` cyan, `#22f5c8` aqua,
+  `#a78bfa` violet on `#08101e`), the usage meters are rounded energy cells
+  (`▰▱`) instead of square blocks, and the title rule is a pixel block run
+  (`▀`) instead of a double line. The distro logo and the fetch layout are
+  unchanged.
+### Added
+
 - `chassis`: the SMBIOS chassis type as a word (`Notebook`, `Desktop`,
   `Rack mount`, …), so a laptop stops looking like a mystery box. Unknown codes
   produce no row rather than a bare number.

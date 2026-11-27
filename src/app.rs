@@ -30,8 +30,17 @@ impl App {
     /// Render the fetch output and decide how to present it: static, a plain
     /// line-by-line reveal, or the two-phase logo-first reveal.
     fn render_with_reveal(&self, cli: CliArgs) -> Result<(String, animation::Reveal)> {
+        self.render_with_reveal_phase(cli, None)
+    }
+
+    fn render_with_reveal_phase(
+        &self,
+        cli: CliArgs,
+        live_phase: Option<u32>,
+    ) -> Result<(String, animation::Reveal)> {
         let loaded = config::load(&cli)?;
         let mut runtime = config::merge(&cli, loaded.config);
+        runtime.live_phase = live_phase;
         let providers = Providers::with_system(SystemProvider::with_fast(runtime.fast));
         let json = runtime.json;
         let diagnostics = runtime.diagnostics;
@@ -172,6 +181,68 @@ impl App {
         animation::present(&output, &reveal);
         io::stdout().flush().ok();
         Ok(())
+    }
+
+    /// Animate in the foreground until Ctrl+C.
+    ///
+    /// This is the only place the picture can be kept moving without lying to
+    /// the terminal: a background process cannot tell whether the screen has
+    /// scrolled, so it eventually paints the logo over whatever a command
+    /// printed. In the foreground the loop owns the screen, so the rows stay
+    /// valid and the layout never corrupts.
+    pub fn run_live(&self, cli: CliArgs, fps: u64) -> Result<()> {
+        let loaded = config::load(&cli)?;
+        let mut runtime = config::merge(&cli, loaded.config);
+        let providers = Providers::with_system(SystemProvider::with_fast(runtime.fast));
+
+        providers.hyprland.prefetch();
+        let os_info = providers.system.os_info().ok();
+        runtime.resolved_logo = logo::resolve(runtime.logo, os_info.as_ref());
+
+        let outputs = {
+            let context = ModuleContext {
+                runtime: &runtime,
+                providers: &providers,
+            };
+            let cpu_index = runtime
+                .modules
+                .iter()
+                .position(|module| module.name == crate::model::ModuleId::Cpu);
+            let mut collected = runtime
+                .modules
+                .iter()
+                .enumerate()
+                .filter(|(index, _)| Some(*index) != cpu_index)
+                .map(|(_, module_config)| {
+                    let output = build_module(module_config.name).run(&context, module_config);
+                    apply_module_display_options(output, module_config)
+                })
+                .collect::<Vec<_>>();
+            if let Some(index) = cpu_index {
+                let output = build_module(crate::model::ModuleId::Cpu)
+                    .run(&context, &runtime.modules[index]);
+                let output = apply_module_display_options(output, &runtime.modules[index]);
+                collected.insert(index, output);
+            }
+            collected.extend(runtime.plugins.iter().map(run_plugin));
+            collected
+        };
+
+        let delay = Duration::from_millis((1000 / fps.max(1)).max(40));
+        let mut phase: u32 = 0;
+        loop {
+            runtime.live_phase = Some(phase);
+            let (output, _) = render::render(&outputs, &runtime)?;
+            let output = if runtime.redact {
+                crate::redact::redact(&output)
+            } else {
+                output
+            };
+            print!("\x1b[H{output}\x1b[J");
+            io::stdout().flush().ok();
+            thread::sleep(delay);
+            phase = phase.wrapping_add(1);
+        }
     }
 
     pub fn run_watch(&self, cli: CliArgs) -> Result<()> {

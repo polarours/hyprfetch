@@ -197,8 +197,8 @@ pub(super) fn style_meter(
         if retro {
             // Same segmented cells without colour: lit versus hollow blocks
             // still carry the ratio.
-            bar.push_str(&"\u{25ae}".repeat(filled));
-            bar.push_str(&"\u{25af}".repeat(empty));
+            bar.push_str(&"\u{25b0}".repeat(filled));
+            bar.push_str(&"\u{25b1}".repeat(empty));
         } else {
             bar.push_str(&"#".repeat(filled));
             bar.push_str(&".".repeat(empty));
@@ -213,9 +213,9 @@ pub(super) fn style_meter(
         bar.push_str(&format!(
             "{}{}\x1b[0m{}{}\x1b[0m",
             theme::sgr(colors.accents[0]),
-            "\u{25ae}".repeat(filled),
+            "\u{25b0}".repeat(filled),
             theme::sgr(colors.muted),
-            "\u{25af}".repeat(empty)
+            "\u{25b1}".repeat(empty)
         ));
         return bar;
     }
@@ -270,6 +270,7 @@ pub(super) fn style_logo(
     colors_enabled: bool,
     line_index: usize,
     line_count: usize,
+    highlight: Option<usize>,
 ) -> String {
     if !colors_enabled {
         return value.to_string();
@@ -280,6 +281,11 @@ pub(super) fn style_logo(
 
     let tone = logo::tone_for_line(definition, palette, line_index, line_count);
     let colors = palette.colors();
+    // The live sweep: one line at a time is painted in the foreground colour,
+    // which reads as a highlight travelling down the artwork.
+    if highlight == Some(line_index) {
+        return format!("{}{}\x1b[0m", theme::sgr(colors.foreground).bold(), value);
+    }
     let color = match tone {
         LogoTone::Blue => colors.accents[0],
         LogoTone::Cyan => colors.accents[4],
@@ -447,8 +453,8 @@ mod tests {
     #[test]
     fn retro_meter_is_an_arcade_led_meter() {
         // Lit cells for the load, hollow cells for the remainder (14 cells).
-        let lit = "\u{25ae}".repeat(14);
-        let dim = "\u{25af}".repeat(14);
+        let lit = "\u{25b0}".repeat(14);
+        let dim = "\u{25b1}".repeat(14);
         assert_eq!(
             style_meter(0.0, PaletteName::Arcade, false, true),
             format!(" {dim}")
@@ -459,7 +465,7 @@ mod tests {
         );
         assert_eq!(
             style_meter(50.0, PaletteName::Arcade, false, true),
-            format!(" {}{}", "\u{25ae}".repeat(7), "\u{25af}".repeat(7))
+            format!(" {}{}", "\u{25b0}".repeat(7), "\u{25b1}".repeat(7))
         );
         // Every frame keeps the same visible width so rows stay aligned.
         for percent in [0.0, 17.0, 33.3, 50.0, 66.6, 84.2, 100.0] {
