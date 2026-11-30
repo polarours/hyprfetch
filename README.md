@@ -547,6 +547,19 @@ makepkg -si
 
 The earlier open items are done: every usable artwork file is wired into the logo catalogue (430 presets, alternate drawings selectable by name), the ecosystem covers twenty daemon categories with versions, and the workspace history and input modules report their full detail. Only a handful of files stay unwired on purpose: artwork whose stem (`rhel`, `aurora`, `rebornos`, `amazon_linux`, `ultramarine`, `unknown`) is already an os-release alias of a covered distro, the fastfetch logo, and two orphaned `_small` files whose parent drawing does not exist. New ideas are tracked in the changelog's Unreleased section.
 
+## Acknowledgements
+
+The 512 distro artworks under `assets/logos/` come from
+[fastfetch](https://github.com/fastfetch-cli/fastfetch) (`src/logo/ascii/`),
+which is MIT licensed. They are used unmodified — only the `$1`–`$9` colour
+placeholders are stripped when rendering — and each logo was contributed to
+that project by its community. hyprfetch adds the palette mapping, the
+Hyprland-specific modules and the arcade presentation; the artwork itself is
+not ours.
+
+The full attribution and the MIT license text are in [`NOTICE`](NOTICE).
+
+
 ## License
 
 hyprfetch is released under the [GPL-3.0](LICENSE) license.

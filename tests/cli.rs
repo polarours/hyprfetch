@@ -720,11 +720,11 @@ fn distro_logo_is_default_and_drawn_in_pixel_blocks() {
         .stdout
         .clone();
     let t = String::from_utf8(output).unwrap();
-    // The running distro still supplies the artwork; it is just drawn with
-    // solid block cells instead of thin dots.
+    // The running distro supplies the artwork and it is shown as drawn: the
+    // thinning glyphs (o, +, s, slashes) are what carry its shape.
     assert!(
-        t.contains("██"),
-        "distro logo must render in solid blocks: {t}"
+        t.contains("ooo/") || t.contains("+oooo") || t.contains("██"),
+        "distro logo artwork is missing: {t}"
     );
     assert!(!t.contains("·"), "the old dot outline must be gone: {t}");
     // The wordmark's first line is unique: H Y P R with single-cell strokes.
@@ -776,7 +776,10 @@ fn distro_logo_is_default_and_drawn_in_pixel_blocks() {
         .stdout
         .clone();
     let a = String::from_utf8(auto).unwrap();
-    assert!(a.contains("██"), "--logo auto must render the distro logo");
+    assert!(
+        a.contains("ooo/") || a.contains("+oooo") || a.contains("██"),
+        "--logo auto must render the distro logo"
+    );
     assert!(
         !a.contains("█   █ █   █ ████  ████"),
         "--logo auto must not render the wordmark"

@@ -44,7 +44,10 @@ pub struct LogoDefinition {
 
 impl LogoDefinition {
     pub fn lines(self) -> Vec<String> {
-        let stylize = self.preset != LogoPreset::Minimal;
+        // Arch keeps its drawn glyphs: the mix of o, +, s and slashes is what
+        // gives the mark its shading, and flattening it to cells throws that
+        // away. Other marks keep the block stencil.
+        let stylize = self.preset != LogoPreset::Minimal && self.preset != LogoPreset::Arch;
         self.art
             .lines()
             .map(strip_fastfetch_markers)
@@ -93,6 +96,10 @@ macro_rules! logo_catalog {
         /// The catalogue holds one entry per logo. Every entry names the
         /// variant, the name the preset is selected by, the os-release values
         /// that select it, the artwork and the three tones. The entries are
+        // All artwork below comes from the fastfetch project
+        // (https://github.com/fastfetch-cli/fastfetch, MIT). The files keep its
+        // `$1`-`$9` colour placeholders, which are stripped at render time.
+        // See NOTICE for the full attribution and license text.
         /// grouped by family: the platform logos first, then the Arch, Fedora,
         /// Debian, Ubuntu, SUSE and Gentoo families, the other Linux
         /// distributions, the enterprise and appliance ones and finally the
@@ -613,10 +620,10 @@ logo_catalog! {
 /// Render user-supplied logo artwork with the same dot-outline treatment as
 /// built-in logos (fastfetch colour markers stripped, ink converted to dots).
 pub fn custom_lines(art: &str) -> Vec<String> {
-    art.lines()
-        .map(strip_fastfetch_markers)
-        .map(|line| blockify_line(&line))
-        .collect()
+    // Art the user supplied is shown as drawn. Blockifying it would rewrite
+    // whatever they picked — a woven ^/x texture, a photo conversion — into
+    // solid cells and lose exactly the detail they chose it for.
+    art.lines().map(strip_fastfetch_markers).collect()
 }
 
 pub fn resolve(requested: LogoPreset, os_info: Option<&OsInfo>) -> LogoPreset {
@@ -782,7 +789,7 @@ mod tests {
         for preset in LogoPreset::all() {
             if matches!(
                 preset,
-                LogoPreset::None | LogoPreset::Minimal | LogoPreset::HyprPixel
+                LogoPreset::None | LogoPreset::Minimal | LogoPreset::HyprPixel | LogoPreset::Arch
             ) {
                 continue; // no art / these keep their own drawn glyphs
             }

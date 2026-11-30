@@ -1,0 +1,51 @@
+# Third-party notices
+
+hyprfetch is licensed under GPL-3.0 (see `LICENSE`). It bundles artwork from
+other projects; those parts remain under their own licenses, reproduced below.
+
+## Distro artwork
+
+The ASCII logo files under `assets/logos/` are taken from the
+**fastfetch** project, which is licensed under the MIT License:
+
+- Source: <https://github.com/fastfetch-cli/fastfetch> (`src/logo/ascii/`)
+- Files: 512 artworks covering the distributions in the logo catalogue
+- Format: fastfetch's `$1`–`$9` colour placeholders, or plain ASCII where the
+  artwork needs no colours
+- Status in this project: **unmodified** except for stripping the placeholder
+  markers at render time
+
+Individual logos were contributed to fastfetch by its community and merged
+through that project's review process; some trace back to neofetch, which is
+also MIT. They are used here under the MIT terms below.
+
+```
+MIT License
+
+Copyright (c) fastfetch contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Why MIT artwork can ship inside a GPL-3.0 program
+
+The two licenses are compatible in this direction: GPL-3.0 permits combining
+the work with MIT-licensed material as long as the MIT notice travels with it.
+That is what this file does. The artwork itself stays MIT — it is not
+relicensed as GPL.

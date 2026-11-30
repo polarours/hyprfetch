@@ -1206,11 +1206,11 @@ mod tests {
             .find(|line| line.contains("[OS]"))
             .expect("the OS row is rendered");
         let skeleton = crate::animation::visible_prefix(row, width);
+        // The logo itself is ASCII art under the fastfetch-style marks, so
+        // "contains a letter" proves nothing. What must not be there is the
+        // session row's own text.
         assert!(
-            !skeleton
-                .trim_end()
-                .chars()
-                .any(|c| c.is_ascii_alphanumeric()),
+            !skeleton.contains("[OS]") && !skeleton.contains("user@"),
             "session text leaked into the logo skeleton: {skeleton:?}"
         );
     }
