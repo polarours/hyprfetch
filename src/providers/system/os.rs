@@ -198,7 +198,15 @@ fn read_package_info() -> Result<Vec<PackageInfo>, ProviderError> {
     }
 }
 
+/// Cached: the walk over `/var/lib/pacman/local` is ~14 ms on a full system,
+/// and a count that is a few minutes stale changes nothing anyone can see.
+const PACKAGE_CACHE_MAX_AGE: Duration = Duration::from_secs(600);
+
 fn count_pacman_packages() -> Option<usize> {
+    if let Some(cached) = crate::cache::read("pacman-count", PACKAGE_CACHE_MAX_AGE) {
+        return cached.parse().ok();
+    }
+
     let entries = fs::read_dir("/var/lib/pacman/local").ok()?;
     let count = entries
         .filter_map(Result::ok)
@@ -209,7 +217,10 @@ fn count_pacman_packages() -> Option<usize> {
                 .unwrap_or(false)
         })
         .count();
-    (count > 0).then_some(count)
+    if count > 0 {
+        crate::cache::write("pacman-count", &count.to_string());
+    }
+    Some(count)
 }
 
 fn count_dpkg_packages() -> Option<usize> {

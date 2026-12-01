@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use crate::animation::{self, Spinner};
 use crate::cli::CliArgs;
-use crate::config::{self, ModuleConfig};
+use crate::config::{self, ModuleConfig, RuntimeConfig};
 use crate::logo;
 use crate::model::{ModuleOutput, OutputRow};
 use crate::modules::{ModuleContext, build_module};
@@ -17,6 +17,41 @@ use crate::util;
 
 #[derive(Debug, Default)]
 pub struct App;
+
+/// Collect every configured module, returning them in config order.
+///
+/// Sequential. Parallelism was tried twice and measured no better: running all
+/// twenty modules as threads came out *slower* (thread spawn plus the external
+/// commands contending for cores), and lifting just the GPU — whose `nvidia-smi`
+/// probe looked like the obvious win at ~52 ms — moved the median by less than
+/// the noise floor. This path is also what the CPU delta depends on: CPU runs
+/// last so its usage window spans the collection.
+fn collect_outputs(runtime: &RuntimeConfig, providers: &Providers) -> Vec<ModuleOutput> {
+    let cpu_index = runtime
+        .modules
+        .iter()
+        .position(|module| module.name == crate::model::ModuleId::Cpu);
+    let context = ModuleContext { runtime, providers };
+
+    let mut collected = runtime
+        .modules
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| Some(*index) != cpu_index)
+        .map(|(_, module_config)| {
+            let output = build_module(module_config.name).run(&context, module_config);
+            apply_module_display_options(output, module_config)
+        })
+        .collect::<Vec<_>>();
+
+    if let Some(index) = cpu_index {
+        let config = &runtime.modules[index];
+        let output = build_module(config.name).run(&context, config);
+        collected.insert(index, apply_module_display_options(output, config));
+    }
+
+    collected
+}
 
 impl App {
     pub fn new() -> Self {
@@ -199,34 +234,8 @@ impl App {
         let os_info = providers.system.os_info().ok();
         runtime.resolved_logo = logo::resolve(runtime.logo, os_info.as_ref());
 
-        let outputs = {
-            let context = ModuleContext {
-                runtime: &runtime,
-                providers: &providers,
-            };
-            let cpu_index = runtime
-                .modules
-                .iter()
-                .position(|module| module.name == crate::model::ModuleId::Cpu);
-            let mut collected = runtime
-                .modules
-                .iter()
-                .enumerate()
-                .filter(|(index, _)| Some(*index) != cpu_index)
-                .map(|(_, module_config)| {
-                    let output = build_module(module_config.name).run(&context, module_config);
-                    apply_module_display_options(output, module_config)
-                })
-                .collect::<Vec<_>>();
-            if let Some(index) = cpu_index {
-                let output = build_module(crate::model::ModuleId::Cpu)
-                    .run(&context, &runtime.modules[index]);
-                let output = apply_module_display_options(output, &runtime.modules[index]);
-                collected.insert(index, output);
-            }
-            collected.extend(runtime.plugins.iter().map(run_plugin));
-            collected
-        };
+        let mut outputs = collect_outputs(&runtime, &providers);
+        outputs.extend(runtime.plugins.iter().map(run_plugin));
 
         let delay = Duration::from_millis((1000 / fps.max(1)).max(40));
         let mut phase: u32 = 0;
