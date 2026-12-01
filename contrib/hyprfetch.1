@@ -109,6 +109,12 @@ Ctrl+.BR C .
 Use it in its own pane or window; a background variant cannot detect that the
 screen scrolled and would paint over a command's output.
 .TP
+.B \-\-no\-live
+Print one frame and exit, the behaviour outside a terminal. Anything that is
+not a tty \(em a pipe, a redirect, JSON or
+.B \-\-diagnostics
+\(em takes this path automatically.
+.TP
 .BI \-\-fps " n"
 Frames per second for
 .BR \-\-live .

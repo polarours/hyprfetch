@@ -14,32 +14,44 @@ use crate::model::{ColorMode, ModuleId, PaletteName, RenderStyle};
     disable_help_subcommand = true
 )]
 pub struct CliArgs {
+    /// Path to the config file. Defaults to $XDG_CONFIG_HOME/hyprfetch/config.toml.
     #[arg(short, long)]
     pub config: Option<PathBuf>,
+    /// Write the default config to disk (creating the directory) so it can be edited.
     #[arg(long)]
     pub init_config: bool,
+    /// Print the resolved config after merging defaults, file and CLI flags, then exit.
     #[arg(long)]
     pub print_config: bool,
+    /// Ignore any config file: defaults plus CLI flags only.
     #[arg(long)]
     pub no_config: bool,
+    /// Drop colour and decoration; implies --color never.
     #[arg(long)]
     pub plain: bool,
     /// Skip expensive probes (CPU sampling, GPU vendor tools, audio/network/media
     /// commands) for a near-instant render. Module rows stay, with fewer values.
     #[arg(long)]
     pub fast: bool,
+    /// Screenshot preset: split layout, colour bars, the Hypr palette and a
+    /// curated module set. Explicit flags still win.
     #[arg(long)]
     pub share: bool,
     /// How the output is animated: split (logo skeleton first), lines, wave
     /// (the logo lights up column by column) or static for no animation.
     #[arg(long)]
     pub animation: Option<RevealStyle>,
+    /// Redraw on a timer instead of printing once. Pair with --watch-interval.
     #[arg(long)]
     pub watch: bool,
+    /// Seconds between redraws with --watch.
     #[arg(long, default_value = "1")]
     pub watch_interval: u64,
+    /// Layout: split puts the logo beside the rows, compact stacks them, minimal
+    /// keeps only the essentials.
     #[arg(long)]
     pub style: Option<RenderStyle>,
+    /// When to emit ANSI colour: auto follows the terminal and NO_COLOR.
     #[arg(long, default_value = "auto")]
     pub color: ColorMode,
     /// Load a built-in preset (all, rice or minimal) before CLI overrides.
@@ -48,10 +60,13 @@ pub struct CliArgs {
     /// Load a standalone theme file ([appearance] table) that sets only the look.
     #[arg(long)]
     pub theme_file: Option<PathBuf>,
+    /// Comma-separated module list, overriding whatever the preset selected.
     #[arg(short = 'm', long, value_delimiter = ',')]
     pub modules: Option<Vec<ModuleId>>,
+    /// Built-in palette to use. List them with --list-themes.
     #[arg(long)]
     pub theme: Option<PaletteName>,
+    /// Logo preset. auto picks the mark for the running distribution.
     #[arg(long)]
     pub logo: Option<LogoPreset>,
     /// Load custom ASCII logo artwork from a file.
@@ -65,8 +80,10 @@ pub struct CliArgs {
     /// number of information rows, so the picture fills the text block.
     #[arg(long, value_name = "COLS", default_value_t = 0)]
     pub logo_image_cols: u32,
+    /// Emit JSON instead of text, for scripts and status bars.
     #[arg(long)]
     pub json: bool,
+    /// Report each module's status and timing instead of the fetch output.
     #[arg(long)]
     pub diagnostics: bool,
     /// Explain why modules failed and how to fix them.
@@ -100,10 +117,13 @@ pub struct CliArgs {
     /// lacks the Nerd Font private-use glyphs.
     #[arg(long)]
     pub no_icons: bool,
+    /// List every logo preset the binary knows and exit.
     #[arg(long)]
     pub list_logos: bool,
+    /// List every module the binary can report and exit.
     #[arg(long)]
     pub list_modules: bool,
+    /// List every built-in palette and exit.
     #[arg(long)]
     pub list_themes: bool,
 }
