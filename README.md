@@ -416,9 +416,9 @@ A plugin that fails or times out keeps its reason in the output, so a broken plu
 
 ## Defaults
 
-The shipped default is a curated 23-module set — identity, hardware, session
-and the Hyprland headline (version, workspaces, theme, wallpaper) — which lands
-around 30 rows, the length of a screenshot. Everything else is diagnostics and
+The shipped default is a curated 24-module set — identity, hardware, memory
+and swap, storage, session and the Hyprland headline (version, workspaces,
+theme, wallpaper) — which lands around 33 rows, the length of a screenshot. Everything else is diagnostics and
 is one flag away:
 
 ```bash

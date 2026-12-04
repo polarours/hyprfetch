@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The default module set now includes swap. It was always available as a module
+  but never in the curated set, so a machine swapping hard showed memory at 45%
+  and nothing else — the same gap fastfetch does not have. The default output
+  grows by one row.
+
 ### Added
 
 - `--live` (`--fps N`, default 6) animates after the first frame: a highlight

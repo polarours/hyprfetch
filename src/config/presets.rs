@@ -40,6 +40,7 @@ impl Preset {
                 ModuleId::Cpu,
                 ModuleId::Gpu,
                 ModuleId::Memory,
+                ModuleId::Swap,
                 ModuleId::Disk,
                 ModuleId::Battery,
                 ModuleId::PowerAdapter,

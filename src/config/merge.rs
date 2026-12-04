@@ -136,6 +136,7 @@ const SHARE_PRESET_MODULES: &[ModuleId] = &[
     ModuleId::Cpu,
     ModuleId::Gpu,
     ModuleId::Memory,
+    ModuleId::Swap,
     ModuleId::Disk,
     // the rice
     ModuleId::Theme,

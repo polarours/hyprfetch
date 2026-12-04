@@ -74,6 +74,9 @@ name = "gpu"
 [[modules]]
 name = "memory"
 
+
+[[modules]]
+name = "swap"
 [[modules]]
 name = "disk"
 
