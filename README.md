@@ -26,7 +26,7 @@
 
   <!-- real screen recording of the reveal animation, captured from the binary in a PTY -->
   <a href="assets/screenshots/preview.png" title="Open the full-resolution still">
-    <img src="assets/screenshots/demo.gif" alt="Animated hyprfetch reveal: the distro logo draws first in pixel blocks, then the system and Hyprland rows fill in" width="100%" />
+    <img src="assets/screenshots/demo.gif" alt="Animated hyprfetch: a highlight sweeps down the Arch logo and the title rule runs as a marquee" width="100%" />
   </a>
   <p><sub>The reveal above is a real recording. Click for a full-resolution still.</sub></p>
 </div>
@@ -74,7 +74,7 @@
 
 ### Output &amp; presentation
 
-- Styled split layout with the running distro's logo drawn in solid pixel blocks, a session title, optional color bars and arcade LED usage meters (`▮▮▮▮▮▯▯▯▯▯▯▯▯▯`: lit cells for the load, hollow cells for the remainder)
+- Styled split layout with the running distro's own logo shown as drawn, a session title, optional color bars and arcade energy meters (`▰▰▰▰▰▱▱▱▱▱▱▱▱▱`: lit cells for the load, hollow cells for the remainder)
 - Arcade button labels: keys render as upper-case `[CPU]`, `[MEMORY]`, `[KERNEL]` tags, padded so every value starts in the same column
 - Nerd Font glyphs sit in front of every label by default (` CPU`, ` MEMORY`); `--no-icons` / `icons = false` turns them off for terminals whose font lacks the private-use glyphs
 - `--logo-image shot.png` draws a real PNG as the logo through the kitty graphics protocol, sized to fill the height of the info block and placed beside it; it falls back to the text logo on terminals without the protocol
@@ -145,7 +145,7 @@ hyprfetch --theme-file ~/.config/hyprfetch/themes/my-rice.toml
 A theme file changes only the appearance; the module set and per-module options come
 from your config, so you can share the look without sharing your setup.
 
-The screenshot at the top of this README shows the styled output: `key: value` rows next to the logo, a session title, and compact usage bars for CPU, GPU, memory and swap. The logo is the running distro's own mark, drawn in solid pixel blocks; `--logo hypr-pixel` swaps in a `HYPRFETCH` wordmark if you prefer.
+The screenshot at the top of this README shows the styled output: `key: value` rows next to the logo, a session title, and compact usage bars for CPU, GPU, memory and swap. The logo is the running distro's own mark, shown as its artwork was drawn — the density of `o`, `+` and `s` is what shades it. `--logo hypr-pixel` swaps in a `HYPRFETCH` wordmark if you prefer.
 
 `--fast` keeps every module row but omits values that need a sampling window or an external command: CPU usage and bar, GPU usage and VRAM, audio device and volume, WiFi details and media players. Normal mode is unchanged; the same behavior is available as `fast = true` in the config.
 
@@ -496,7 +496,7 @@ In the config, `retro = false` and `palette = "hypr"` restore the old defaults.
 
 Alternate drawings of covered distros — numbered takes (`arch2`, `artix2`, `macos2`, `void2`, …), older artwork (`fedora_old`, `linuxmint_old`, `ubuntu_old`, …) and retro variants — are wired as name-only presets: they claim no os-release alias, so auto-detection never picks them; select one explicitly with `--logo arch2`.
 
-ASCII distro logos are rendered as solid pixel blocks: every ink symbol (fastfetch's `o/+/s`, figlet letters, etc.) becomes a full block cell while structural strokes keep each distro's silhouette, and the selected theme supplies the color. Logos already drawn with Unicode block or braille characters keep their own art — which is how the optional `hypr-pixel` wordmark stays crisp. The distro logo itself is never replaced by a wordmark unless you ask for one.
+Distro logos are shown as they were drawn. The artwork comes from fastfetch (see `NOTICE`): its mix of `o`, `+`, `s` and slashes is deliberate shading, so the mark is passed through untouched and only the theme supplies the colour. Art you supply with `--logo-file` is likewise shown cell for cell. The distro logo itself is never replaced by a wordmark unless you ask for one.
 
 `--logo-file <path>` renders your own ASCII artwork with the same pixel-block treatment and active palette, so a personal logo works without adding it to the catalogue.
 
