@@ -7,8 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Hyprland instance discovery when `HYPRLAND_INSTANCE_SIGNATURE` is unset. The
+  variable is exported into whatever the compositor starts, so a terminal opened
+  inside the session has it — a launcher, a cron job or an editor's task runner
+  does not, and the Hyprland rows then failed with "hyprctl requires
+  HYPRLAND_INSTANCE_SIGNATURE". hyprfetch now falls back to the live socket
+  under `$XDG_RUNTIME_DIR/hypr/` (newest wins) and passes the signature to
+  hyprctl itself.
+
 ### Changed
 
+- Meters line up on one column. Each bar used to start wherever its value ended
+  — CPU at column 104, memory at 78 — which made a set of gauges read like
+  stickers placed by hand. The widest metered row sets the column, the others
+  pad to it.
+- The rule under the title is a hairline (`─`). It was a half-block glyph (`▀`),
+  which fills the top half of the cell and renders as a solid bar rather than a
+  line.
+- Labels share the muted tone. They were split across seven accent colours by
+  topic, which put a third colour code next to the values and the meters.
 - The default module set now includes swap. It was always available as a module
   but never in the curated set, so a machine swapping hard showed memory at 45%
   and nothing else — the same gap fastfetch does not have. The default output

@@ -14,31 +14,14 @@ pub(super) fn colors_enabled(mode: ColorMode) -> bool {
     }
 }
 
-/// Accent index for a key label. Keys are grouped by topic so a screenshot
-/// shows related facts in the same color; unknown keys use the muted tone.
-fn key_accent(key: &str) -> Option<usize> {
-    // render_key appends a colon in the header layouts ("OS:") and pads with
-    // leading spaces in the right-aligned minimal layout (" OS"). Without
-    // trimming both, the label falls through to the muted tone and the whole
-    // row looks gray.
-    let key = key.trim_start();
-    let key = key.strip_suffix(':').unwrap_or(key);
-    match key {
-        "OS" | "Host" | "Kernel" => Some(0),
-        "Uptime" | "Shell" | "Terminal" => Some(1),
-        "CPU" | "GPU" | "Memory" | "Disk" => Some(2),
-        "Battery" | "Locale" | "Load" | "Processes" | "Users" | "BIOS" | "Board" | "Init"
-        | "Editor" | "Brightness" | "Display" | "Chassis" | "Power" | "Disk I/O" | "Net I/O"
-        | "OpenGL" => Some(3),
-        "Network" | "Temperature" | "Audio" | "Local IP" | "Public IP" | "Weather"
-        | "Bluetooth" => Some(4),
-        "Hyprland" | "Workspace" | "Clients" | "Focused" => Some(5),
-        "Session" | "Window" | "Workspaces" | "Monitors" => Some(6),
-        "Theme" | "Wallpaper" | "Ecosystem" | "Input" | "Colors" => Some(7),
-        _ => None,
-    }
-}
-
+/// Labels sit in the muted tone, all of them.
+///
+/// They used to be split across seven accent colours by topic, which made a
+/// screenshot read as eight different codes at once: the meters already speak
+/// in colour (green → gold → red for load), the values carry a second accent on
+/// their figures, and the labels were a third. Dropping the labels to one muted
+/// tone leaves the eye with a single bright row to read — the values — and the
+/// meters as the only place colour means something.
 pub(super) fn style_key(value: &str, palette: PaletteName, colors_enabled: bool) -> String {
     if !colors_enabled {
         return value.to_string();
@@ -47,10 +30,7 @@ pub(super) fn style_key(value: &str, palette: PaletteName, colors_enabled: bool)
     if colors.mono {
         return value.bold().to_string();
     }
-    let color = key_accent(value)
-        .map(|index| colors.accents[index])
-        .unwrap_or(colors.muted);
-    format!("{}{}\x1b[0m", theme::sgr(color), value)
+    format!("{}{}\x1b[0m", theme::sgr(colors.muted), value)
 }
 
 /// Colour the load and size figures inside a value (a `53%`, an `8.1 GiB`, a
@@ -303,7 +283,7 @@ pub(super) fn style_logo(
 mod tests {
     use unicode_width::UnicodeWidthStr;
 
-    use super::{METER_WIDTH, color_bar, highlight_figures, key_accent, style_key, style_meter};
+    use super::{METER_WIDTH, color_bar, highlight_figures, style_meter};
     use crate::model::PaletteName;
 
     /// Visible width of a string after removing SGR escape sequences.
@@ -342,62 +322,31 @@ mod tests {
     }
 
     #[test]
-    fn padded_keys_keep_their_accent_color() {
+    fn padded_keys_keep_the_label_tone() {
         // The right-aligned minimal layout pads short keys with leading
-        // spaces (" OS"); the padding must not hide the label from its
-        // accent color.
+        // spaces (" OS"); the padding must not change how the label is drawn.
+        // Every key shares one tone now, so the assertion is that padding is
+        // the only difference between the two strings.
         use super::style_key;
         let plain = style_key("OS", PaletteName::Hypr, true);
         let padded = style_key(" OS", PaletteName::Hypr, true);
         let color_of = |styled: &str| styled.split('m').next().unwrap_or_default().to_string();
         assert_eq!(color_of(&padded), color_of(&plain));
-        let muted = style_key(" SomeUnknownKey", PaletteName::Hypr, true);
-        assert_ne!(color_of(&padded), color_of(&muted));
     }
 
     #[test]
-    fn theme_rows_share_one_accent_group() {
-        // These four rows come from the theme/ecosystem modules and are
-        // grouped visually in the screenshot; Wallpaper was missing from the
-        // mapping and fell through to the muted gray.
-        for key in ["Theme", "Wallpaper", "Ecosystem", "Input"] {
-            assert_eq!(
-                key_accent(key),
-                Some(7),
-                "{key} must share the theme accent"
-            );
-            assert_eq!(key_accent(&format!("{key}:")), Some(7));
-        }
-        // The style path resolves the same index for every grouped key, in
-        // every palette (all palettes carry eight accents).
-        for &palette in crate::theme::PaletteName::all() {
-            let styled = style_key("Wallpaper", palette, true);
-            assert!(
-                styled.starts_with("\x1b["),
-                "wallpaper must be colored in {palette:?}"
-            );
-        }
-    }
-
-    #[test]
-    fn header_keys_with_colon_get_the_accent_color() {
-        // render_key produces "OS:" in the header layout. The key must still
-        // resolve to its accent, not fall through to the muted tone.
+    fn header_keys_with_colon_keep_the_label_tone() {
+        // render_key produces "OS:" in the header layout. The colon is part of
+        // the label text, not a reason to style the row differently.
         use super::style_key;
         let plain = style_key("OS", PaletteName::Hypr, true);
         let with_colon = style_key("OS:", PaletteName::Hypr, true);
-        // Both are wrapped in the same accent color; only the label text differs.
+        // Both are wrapped in the same tone; only the label text differs.
         let color_prefix = |styled: &str| styled.split("OS").next().unwrap().to_string();
         assert_eq!(
             color_prefix(&with_colon),
             color_prefix(&plain),
             "a trailing colon must not change the key color"
-        );
-        let muted = style_key("SomeUnknownKey", PaletteName::Hypr, true);
-        assert_ne!(
-            color_prefix(&with_colon),
-            muted.split("SomeUnknownKey").next().unwrap(),
-            "known keys must not use the muted tone"
         );
     }
 

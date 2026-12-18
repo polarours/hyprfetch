@@ -267,11 +267,11 @@ fn marquee_rule(
     const TRAIL: usize = 6;
     let width = width.max(1);
     if !colors_enabled {
-        return format!(" {}", "▀".repeat(width));
+        return format!(" {}", "─".repeat(width));
     }
     let colors = palette.colors();
     let Some(phase) = phase else {
-        return format!(" {}{}\x1b[0m", theme::sgr(colors.muted), "▀".repeat(width));
+        return format!(" {}{}\x1b[0m", theme::sgr(colors.muted), "─".repeat(width));
     };
 
     // Two cells per frame: at 6 fps a forty-cell bar wraps in about three
@@ -288,7 +288,7 @@ fn marquee_rule(
         while index < width && lit(index) == lit_here {
             index += 1;
         }
-        let run = "▀".repeat(index - start);
+        let run = "─".repeat(index - start);
         let colour = if lit_here {
             colors.foreground
         } else {
@@ -320,10 +320,15 @@ fn render_info_lines(
             runtime.appearance.palette,
             colors_enabled,
         ));
-        // Under the title: a pixel rule in the arcade skin, a plain dash run
+        // Under the title: a hairline rule in the arcade skin, a plain dash run
         // otherwise. In --live the arcade rule becomes a marquee — a lit band
         // travelling along the bar — so the header keeps moving even after the
         // logo sweep has passed it.
+        //
+        // The arcade rule used to be a half-block glyph (▀), which fills the
+        // upper half of the cell and reads as a solid bar rather than a line —
+        // too heavy directly under the title. The light box-drawing rule stays
+        // one pixel tall at the same size, which is what an underline wants.
         if runtime.retro {
             lines.push(marquee_rule(
                 title_width,
@@ -339,6 +344,26 @@ fn render_info_lines(
             ));
         }
     }
+
+    // Every metered row lines its bar up on the same column. Without this the
+    // bars sit wherever the value happens to end — CPU at column 104, memory at
+    // 78 — and a set of meters that are meant to read as one gauge looks like
+    // stickers placed by hand.
+    let meter_column = {
+        let mut widest = 0;
+        for row in rows.iter().filter(|row| row.meter.is_some()) {
+            let key = render_key(&row.key, options);
+            let value_budget = options
+                .value_width
+                .map(|width| width.saturating_sub(METER_WIDTH));
+            let value = truncate_row_value(&row.value, value_budget);
+            let width = UnicodeWidthStr::width(key.as_str())
+                + UnicodeWidthStr::width(runtime.appearance.separator.as_str())
+                + UnicodeWidthStr::width(value.as_str());
+            widest = widest.max(width);
+        }
+        widest
+    };
 
     for row in rows {
         let key = render_key(&row.key, options);
@@ -366,10 +391,18 @@ fn render_info_lines(
                 )
             })
             .unwrap_or_default();
-        // style_meter already starts with one space, which is the whole gap
-        // between value and bar; adding another would overflow the width
-        // budget that only reserves METER_WIDTH.
-        let pad = 0;
+        // style_meter already starts with one space, so the padding below
+        // carries the bar out to the shared column rather than adding a second
+        // fixed gap. Unmetered rows take no padding: they are not part of the
+        // gauge and should not be stretched to its width.
+        let pad = if row.meter.is_some() {
+            let width = UnicodeWidthStr::width(key.as_str())
+                + UnicodeWidthStr::width(runtime.appearance.separator.as_str())
+                + UnicodeWidthStr::width(value.as_str());
+            meter_column.saturating_sub(width)
+        } else {
+            0
+        };
         lines.push(format!(
             "{}{}{}{}{}",
             styled_key,

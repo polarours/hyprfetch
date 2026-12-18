@@ -672,7 +672,7 @@ fn retro_adds_arcade_flair_without_replacing_fetch_layout() {
         .stdout
         .clone();
     let n = String::from_utf8(normal).unwrap();
-    assert!(!n.contains('▀'), "--no-retro must drop the pixel rule");
+    assert!(!n.contains('─'), "--no-retro must drop the rule");
 }
 
 #[test]
@@ -686,7 +686,7 @@ fn arcade_style_is_the_default() {
         .stdout
         .clone();
     let t = String::from_utf8(output).unwrap();
-    assert!(t.contains('▀'), "pixel rule should be on by default: {t}");
+    assert!(t.contains('─'), "rule should be on by default: {t}");
 
     // --no-retro restores the plain fetch look
     let plain = Command::cargo_bin("hyprfetch")
