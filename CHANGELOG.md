@@ -5,7 +5,7 @@ All notable changes to hyprfetch will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.4] - 2026-12-05
 
 ### Added
 
@@ -16,59 +16,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   HYPRLAND_INSTANCE_SIGNATURE". hyprfetch now falls back to the live socket
   under `$XDG_RUNTIME_DIR/hypr/` (newest wins) and passes the signature to
   hyprctl itself.
+- `--live` (`--fps N`, default 6) animates after the first frame: a highlight
+  walks down the logo and the title rule becomes a marquee — a band of six lit
+  cells travelling two cells per frame. Foreground only, exits on Ctrl+C; a
+  background variant was tried and withdrawn, because the loop cannot tell that
+  the screen scrolled under it and eventually painted the logo over a command's
+  output. Anything that is not a terminal gets a single frame.
+- `chassis`: the SMBIOS chassis type as a word (`Notebook`, `Desktop`,
+  `Rack mount`, …), so a laptop stops looking like a mystery box.
+- `poweradapter`: every `Mains` supply from `/sys/class/power_supply`, with the
+  connected one first and the wattage when the kernel exposes `power_now`.
+- `bluetooth`: the names of currently connected devices, from `bluetoothctl`.
+  Opt-in — it spawns a command.
+- `diskio` / `netio`: throughput sampled over a 150 ms window from
+  `/proc/diskstats` and `/proc/net/dev`, excluding partitions, loop devices,
+  `lo` and container bridges. Opt-in: the sample costs 150 ms each.
+- `opengl`: the OpenGL core-profile version and renderer from `glxinfo -B`.
+  Opt-in — needs XWayland and a couple hundred milliseconds.
+- `chassis` and `poweradapter` join the default order (23 modules, ~32 rows).
+- A small on-disk cache for the pacman directory walk, with a ten-minute TTL.
 
 ### Changed
 
 - Meters line up on one column. Each bar used to start wherever its value ended
-  — CPU at column 104, memory at 78 — which made a set of gauges read like
-  stickers placed by hand. The widest metered row sets the column, the others
-  pad to it.
-- The rule under the title is a hairline (`─`). It was a half-block glyph (`▀`),
-  which fills the top half of the cell and renders as a solid bar rather than a
-  line.
+  — CPU at column 104, memory at 78 — so a set of gauges read like stickers
+  placed by hand. The widest metered row sets the column, the others pad to it.
+- Meters colour by load in the arcade skin too: green under 60%, amber under
+  85%, red at or above 85%. The retro branch used to paint every lit cell in
+  one blue, so a 94% swap bar looked as calm as a 10% CPU bar; the arcade
+  palette gained amber (`#ffb86b`) and red (`#ff5f6d`) for this.
+- The rule under the title is a hairline (`─`) instead of the half-block glyph
+  (`▀`), which fills the top half of the cell and renders as a solid bar.
 - Labels share the muted tone. They were split across seven accent colours by
   topic, which put a third colour code next to the values and the meters.
-- The default module set now includes swap. It was always available as a module
-  but never in the curated set, so a machine swapping hard showed memory at 45%
-  and nothing else — the same gap fastfetch does not have. The default output
-  grows by one row.
-
-### Added
-
-- `--live` (`--fps N`, default 6) animates after the first frame: a highlight
-  walks down the logo and the title rule becomes a marquee. It is foreground
-  only, and exits on Ctrl+C. A background variant was tried and withdrawn: the
-  loop cannot tell that the screen scrolled under it, so it eventually painted
-  the logo over a command's output. Anything that is not a terminal gets a
-  single frame.
-
-- The title rule is a marquee while `--live` runs: a band of six lit cells
-  travels along the bar, two cells per frame. Static output keeps the plain
-  pixel rule.
+- The default module set includes swap, between memory and disk.
 - The arcade palette is pushed to neon (`#35d6ff` cyan, `#22f5c8` aqua,
-  `#a78bfa` violet on `#08101e`), the usage meters are rounded energy cells
-  (`▰▱`) instead of square blocks, and the title rule is a pixel block run
-  (`▀`) instead of a double line. The distro logo and the fetch layout are
-  unchanged.
-### Added
+  `#a78bfa` violet on `#08101e`) and the usage meters are rounded energy cells
+  (`▰▱`) instead of square blocks.
+- Screenshots and the landing page were re-recorded against the current skin,
+  and the artwork is attributed to fastfetch.
 
-- `chassis`: the SMBIOS chassis type as a word (`Notebook`, `Desktop`,
-  `Rack mount`, …), so a laptop stops looking like a mystery box. Unknown codes
-  produce no row rather than a bare number.
-- `poweradapter`: every `Mains` supply from `/sys/class/power_supply`, with the
-  connected one first and the wattage when the kernel exposes `power_now`.
-- `bluetooth`: the names of currently connected devices, from `bluetoothctl`.
-  Opt-in — it spawns a command, and "adapter present" is not "device connected".
-- `diskio` / `netio`: throughput sampled over a 150 ms window from
-  `/proc/diskstats` and `/proc/net/dev`, with partitions, loop devices, `lo`
-  and container bridges excluded so nothing is counted twice. Opt-in: the
-  sample costs 150 ms each, which is the whole reason the default set stays
-  fast.
-- `opengl`: the OpenGL core-profile version and renderer from `glxinfo -B`.
-  Opt-in — it needs XWayland on a Wayland session and takes a couple hundred
-  milliseconds. The `/PCIe/SSE2` transport suffix is trimmed off the renderer,
-  which is noise in a one-line row.
-- `chassis` and `poweradapter` join the default order (23 modules, ~32 rows).
 ## [0.2.3] - 2026-11-26
 
 ### Added

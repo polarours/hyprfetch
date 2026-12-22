@@ -186,22 +186,11 @@ pub(super) fn style_meter(
         return bar;
     }
 
-    if retro {
-        // Arcade LED energy cells: lit cells glow in the identity blue and the
-        // spent cells stay dim, like a segmented level meter on a coin-op.
-        let colors = palette.colors();
-        bar.push_str(&format!(
-            "{}{}\x1b[0m{}{}\x1b[0m",
-            theme::sgr(colors.accents[0]),
-            "\u{25b0}".repeat(filled),
-            theme::sgr(colors.muted),
-            "\u{25b1}".repeat(empty)
-        ));
-        return bar;
-    }
-
     let colors = palette.colors();
-    // green under 60%, gold under 85%, red at or above 85%.
+    // Green under 60%, amber under 85%, red at or above 85%. This used to sit
+    // behind the retro check: the arcade skin lit every cell in accents[0], so
+    // a 94% swap bar looked exactly as calm as a 10% CPU bar. A meter that does
+    // not change colour is decoration, not a readout.
     let fill_color = if percent < 60.0 {
         colors.accents[2]
     } else if percent < 85.0 {
@@ -209,6 +198,19 @@ pub(super) fn style_meter(
     } else {
         colors.accents[7]
     };
+
+    if retro {
+        // Arcade LED energy cells: same threshold colours, with the spent
+        // cells left dim like a segmented level meter on a coin-op.
+        bar.push_str(&format!(
+            "{}{}\x1b[0m{}{}\x1b[0m",
+            theme::sgr(fill_color),
+            "\u{25b0}".repeat(filled),
+            theme::sgr(colors.muted),
+            "\u{25b1}".repeat(empty)
+        ));
+        return bar;
+    }
     bar.push_str(&format!(
         "{}{}\x1b[0m{}{}\x1b[0m",
         theme::sgr(fill_color),

@@ -130,7 +130,7 @@ theme_catalog! {
     // meant to look like a lit cabinet, not a muted terminal theme.
     Arcade => "arcade",
         fg: "#d6ecff", bg: "#08101e", muted: "#5a7290",
-        accents: ["#35d6ff", "#22f5c8", "#22f5c8", "#6ee7ff", "#6ee7ff", "#a78bfa", "#4a6b8a", "#35d6ff"],
+        accents: ["#35d6ff", "#ffb86b", "#22f5c8", "#6ee7ff", "#6ee7ff", "#a78bfa", "#4a6b8a", "#ff5f6d"],
         mono: false;
     Hypr => "hypr",
         fg: "#c0caf5", bg: "#1a1b26", muted: "#565f89",
