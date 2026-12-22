@@ -69,10 +69,15 @@ impl Module for HyprlandModule {
         match (&monitors, &workspaces, &clients) {
             (Ok(monitors), Ok(workspaces), Ok(clients)) => {
                 data["workspaces"] = json!(workspaces);
-                rows.push(OutputRow::new(
-                    "Session",
-                    session_overview(monitors, workspaces, clients.len()),
-                ));
+                // The overview repeats what Workspace, Clients and Focused
+                // already say (one workspace, three windows, the monitor);
+                // `show_session = false` drops the summary, not the data.
+                if config.option_bool("show_session", true) {
+                    rows.push(OutputRow::new(
+                        "Session",
+                        session_overview(monitors, workspaces, clients.len()),
+                    ));
+                }
             }
             (_, Err(error), _) => push_failure(&mut failures, error),
             _ => {}

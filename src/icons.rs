@@ -24,7 +24,7 @@ pub fn icon_for(key: &str) -> Option<char> {
         "Terminal" => '\u{f120}',    // fa-terminal
         "CPU" => '\u{f2db}',         // fa-microchip
         "GPU" => '\u{f085}',         // fa-cogs
-        "Memory" => '\u{f538}',      // fa-memory
+        "Memory" => '\u{f035b}',     // md-memory (fa-memory is outside the Nerd Font range)
         "Swap" => '\u{f0a0}',        // fa-hdd-o
         "Disk" => '\u{f0a0}',        // fa-hdd-o
         "Battery" => '\u{f240}',     // fa-battery-full
@@ -52,7 +52,7 @@ pub fn icon_for(key: &str) -> Option<char> {
         "Weather" => '\u{f0c2}',     // fa-cloud
         "Public IP" => '\u{f0ac}',   // fa-globe
         "Display" => '\u{f108}',     // fa-desktop
-        "Colorscheme" => '\u{f53f}', // fa-paint-brush
+        "Colorscheme" => '\u{f1fc}', // fa-paint-brush (f53f is outside the Nerd Font range)
         // rice / hyprland
         "Hyprland" => '\u{f108}',   // fa-desktop
         "Hyprctl" => '\u{f120}',    // fa-terminal
@@ -64,10 +64,15 @@ pub fn icon_for(key: &str) -> Option<char> {
         "Window" => '\u{f2d0}',     // fa-window-maximize
         "Monitors" => '\u{f108}',   // fa-desktop
         "Theme" => '\u{f1fc}',      // fa-paint-brush
-        "Wallpaper" => '\u{f03e}',  // fa-image
-        "Ecosystem" => '\u{f1b3}',  // fa-cubes
-        "Input" => '\u{f11c}',      // fa-keyboard-o
-        "Binds" => '\u{f11c}',      // fa-keyboard-o
+        // theme's own rows when compact mode is off
+        "GTK" => '\u{f1fc}',       // fa-paint-brush
+        "Icons" => '\u{f00a}',     // fa-th
+        "Cursor" => '\u{f245}',    // fa-mouse-pointer
+        "Font" => '\u{f031}',      // fa-font
+        "Wallpaper" => '\u{f03e}', // fa-image
+        "Ecosystem" => '\u{f1b3}', // fa-cubes
+        "Input" => '\u{f11c}',     // fa-keyboard-o
+        "Binds" => '\u{f11c}',     // fa-keyboard-o
         _ => return None,
     };
     Some(glyph)
@@ -109,6 +114,10 @@ mod tests {
             "Window",
             "Monitors",
             "Theme",
+            "GTK",
+            "Icons",
+            "Cursor",
+            "Font",
             "Wallpaper",
             "Ecosystem",
             "Input",
@@ -120,11 +129,14 @@ mod tests {
     #[test]
     fn icons_come_from_the_private_use_area() {
         // A real Nerd Font glyph lives in the PUA; an ASCII fallback would mean
-        // a silently broken mapping.
+        // a silently broken mapping. Nerd Font 3.x moved the Material Design
+        // set to plane 15 (U+F0000..U+FFFFD), so both PUA blocks count.
         for key in ["OS", "CPU", "Memory", "Workspace"] {
             let icon = icon_for(key).unwrap();
+            let in_bmp_pua = ('\u{e000}'..='\u{f8ff}').contains(&icon);
+            let in_plane15_pua = ('\u{f0000}'..='\u{ffffd}').contains(&icon);
             assert!(
-                ('\u{e000}'..='\u{f8ff}').contains(&icon),
+                in_bmp_pua || in_plane15_pua,
                 "{key} icon {icon:?} is outside the Nerd Font PUA"
             );
         }

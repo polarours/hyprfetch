@@ -98,9 +98,26 @@ fn highlight_figures(value: &str, accent: &str, base: &str) -> String {
     out
 }
 
+/// The accent a value's figures are drawn in, chosen by the load the row
+/// reports.
+///
+/// The thresholds match the meters (green under 60%, amber under 85%, red at
+/// or above 85%) so the number and its bar agree. Only rows that pass a usage
+/// figure take part: a 99% battery is healthy, and the number in a "31m uptime"
+/// or a "88% health" is not a load at all.
+fn usage_accent(usage: Option<f64>, colors: &crate::theme::ThemeColors) -> &str {
+    match usage {
+        Some(percent) if percent >= 85.0 => colors.accents[7],
+        Some(percent) if percent >= 60.0 => colors.accents[1],
+        Some(_) => colors.accents[2],
+        None => colors.accents[0],
+    }
+}
+
 pub(super) fn style_value(
     value: &str,
     status: ModuleStatus,
+    usage: Option<f64>,
     palette: PaletteName,
     colors_enabled: bool,
 ) -> String {
@@ -124,7 +141,7 @@ pub(super) fn style_value(
             // value_color returns a hex string; the renderer needs SGR escapes
             // so the literal hex never leaks into the output.
             let base = theme::sgr(&theme::value_color(colors.foreground, colors.background));
-            let accent = theme::sgr(colors.accents[0]);
+            let accent = theme::sgr(usage_accent(usage, &colors));
             return highlight_figures(value, &accent, &base);
         }
     };
@@ -454,5 +471,43 @@ mod tests {
             !plain.contains(accent),
             "version numbers must stay plain: {plain}"
         );
+    }
+
+    #[test]
+    fn usage_colour_follows_the_load_thresholds() {
+        use super::usage_accent;
+        let colors = PaletteName::Arcade.colors();
+        // Below 60% green, 60–84 amber, 85 and up red, matching the meters.
+        assert_eq!(usage_accent(Some(10.0), &colors), colors.accents[2]);
+        assert_eq!(usage_accent(Some(59.9), &colors), colors.accents[2]);
+        assert_eq!(usage_accent(Some(60.0), &colors), colors.accents[1]);
+        assert_eq!(usage_accent(Some(84.9), &colors), colors.accents[1]);
+        assert_eq!(usage_accent(Some(85.0), &colors), colors.accents[7]);
+        assert_eq!(usage_accent(Some(99.0), &colors), colors.accents[7]);
+    }
+
+    #[test]
+    fn a_battery_percentage_is_not_a_load() {
+        use super::style_value;
+        // The row reports no usage, so 99% charge and 88% health keep the
+        // plain accent — a full battery must never render in warning red.
+        let styled = style_value(
+            "99% [Not charging], health 88%, 235 cycles",
+            crate::model::ModuleStatus::Ok,
+            None,
+            PaletteName::Arcade,
+            true,
+        );
+        let red = format!("38;2;{};{};{}", 255, 95, 109);
+        assert!(!styled.contains(&red), "battery must not be red: {styled}");
+        // A loaded row (disk at 91%) does take the red.
+        let disk = style_value(
+            "868 GiB / 953 GiB (91%) - btrfs",
+            crate::model::ModuleStatus::Ok,
+            Some(91.0),
+            PaletteName::Arcade,
+            true,
+        );
+        assert!(disk.contains(&red), "a 91% disk must be red: {disk}");
     }
 }

@@ -5,6 +5,38 @@ All notable changes to hyprfetch will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.5] - 2026-12-22
+
+### Added
+
+- Battery health and charge cycles: the battery row now reads
+  `99% [Not charging], health 88%, 235 cycles`. Health is full-charge capacity
+  against design capacity (`energy_full` / `energy_full_design`, or the
+  `charge_*` pair); counters are omitted when the firmware does not expose
+  them. The model name left the label — it was the widest key in the table and
+  pushed every value column ten cells right.
+- Blank lines between groups of rows: identity, hardware, compositor and rice
+  are drawn as separate blocks, driven by a new `ModuleSection` mapping from
+  each module id. A flat stack of twenty-odd rows had no shape to scan.
+- `show_icons` and `show_cursor` for the theme module (with the existing
+  `show_font`), and `show_session` for the hyprland module, so a row a
+  screenshot does not need can be switched off without removing the module.
+- Usage thresholds in the arcade skin: numbers shift green → amber → red at
+  60% and 85% like the meters do, and the arcade palette gained amber
+  (`#ffb86b`) and red (`#ff5f6d`) for this.
+
+### Changed
+
+- Only real load figures are coloured: an explicit `usage` value on the row
+  decides, so a 99% battery is no longer painted warning red.
+- The retro meter branch follows the same thresholds (it used to light every
+  cell in one blue).
+- Labels are brighter: arcade muted went from `#5a7290` (3.85:1) to `#738aa8`
+  (5.38:1), WCAG AA for body text.
+- `Memory` and `Colorscheme` icons moved to codepoints Nerd Font carries (the
+  old `f538` / `f53f` rendered as blanks); GTK, Icons, Cursor and Font rows
+  gained icons.
+
 ## [0.2.4] - 2026-12-05
 
 ### Added

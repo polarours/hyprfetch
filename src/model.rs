@@ -462,6 +462,95 @@ pub enum ModuleStatus {
 }
 
 /// A key-value row in module output.
+/// Visual groups for the rendered rows.
+///
+/// Rows inside a group read as one block; a blank line separates one group
+/// from the next. A flat stack of twenty-odd rows has no shape — the blank
+/// line is what lets a reader find the hardware at a glance without reading
+/// every label.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ModuleSection {
+    /// Who the machine is: distro, host, firmware, kernel, uptime, packages,
+    /// shell and terminal.
+    Identity,
+    /// What it runs on: CPU, GPU, memory, swap, disk, battery, cooling.
+    Hardware,
+    /// Network, locale, media, dates and whatever else is ambient.
+    Environment,
+    /// The compositor and its live state.
+    Hyprland,
+    /// The rice itself: theme, wallpaper, colourscheme.
+    Rice,
+    /// Anything that does not fit above — plugin rows land here.
+    Other,
+}
+
+impl ModuleId {
+    /// The group this module's rows are drawn in. Order in this function is
+    /// grouping only, not layout order: the user's module order stays intact
+    /// and a blank line is inserted wherever the group changes.
+    pub const fn section(self) -> ModuleSection {
+        match self {
+            Self::Os
+            | Self::Host
+            | Self::Bios
+            | Self::Board
+            | Self::Chassis
+            | Self::Kernel
+            | Self::InitSystem
+            | Self::Uptime
+            | Self::Packages
+            | Self::Shell
+            | Self::Editor
+            | Self::Terminal
+            | Self::Locale => ModuleSection::Identity,
+            Self::Cpu
+            | Self::Gpu
+            | Self::Memory
+            | Self::Swap
+            | Self::Disk
+            | Self::Battery
+            | Self::Brightness
+            | Self::PowerAdapter
+            | Self::Bluetooth
+            | Self::DiskIo
+            | Self::NetIo
+            | Self::OpenGl
+            | Self::Temperature
+            | Self::Audio => ModuleSection::Hardware,
+            Self::Network
+            | Self::LocalIp
+            | Self::PublicIp
+            | Self::Weather
+            | Self::LoadAverage
+            | Self::Processes
+            | Self::Users
+            | Self::Datetime
+            | Self::Media
+            | Self::Display => ModuleSection::Environment,
+            Self::Hyprland
+            | Self::HyprHealth
+            | Self::HyprInstances
+            | Self::HyprSplash
+            | Self::HyprWorkspaces
+            | Self::HyprMonitors
+            | Self::HyprActiveWindow
+            | Self::HyprCursor
+            | Self::HyprWorkspaceHistory
+            | Self::HyprRice
+            | Self::HyprDevices
+            | Self::HyprBinds
+            | Self::HyprLayers
+            | Self::HyprConfig
+            | Self::HyprRules
+            | Self::HyprShortcuts
+            | Self::HyprLayouts
+            | Self::HyprEcosystem => ModuleSection::Hyprland,
+            Self::Theme | Self::Wallpaper | Self::Colorscheme => ModuleSection::Rice,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct OutputRow {
     pub key: String,
@@ -470,6 +559,12 @@ pub struct OutputRow {
     /// next to the value when present (CPU/GPU/memory usage, etc.).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub meter: Option<f64>,
+    /// A 0-100 usage figure for rows that report load without a bar (disk
+    /// usage). Only load figures drive the green/amber/red thresholds: a
+    /// battery at 99% is healthy, not a warning, so its charge never lands
+    /// here.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub usage: Option<f64>,
 }
 
 impl OutputRow {
@@ -478,16 +573,25 @@ impl OutputRow {
             key: key.into(),
             value: value.into(),
             meter: None,
+            usage: None,
         }
     }
 
     /// A row with a usage meter drawn beside its value.
     pub fn metered(key: impl Into<String>, value: impl Into<String>, percent: f64) -> Self {
+        let percent = percent.clamp(0.0, 100.0);
         Self {
             key: key.into(),
             value: value.into(),
-            meter: Some(percent.clamp(0.0, 100.0)),
+            meter: Some(percent),
+            usage: Some(percent),
         }
+    }
+
+    /// Mark the row's figures as a load percentage, for the colour thresholds.
+    pub fn with_usage(mut self, percent: f64) -> Self {
+        self.usage = Some(percent.clamp(0.0, 100.0));
+        self
     }
 }
 

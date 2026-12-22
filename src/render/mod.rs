@@ -13,7 +13,7 @@ use anyhow::Result;
 
 use crate::config::RuntimeConfig;
 use crate::logo_image;
-use crate::model::{ModuleId, ModuleOutput, ModuleStatus};
+use crate::model::{ModuleId, ModuleOutput, ModuleSection, ModuleStatus};
 
 mod doctor;
 mod layout;
@@ -41,6 +41,8 @@ struct RenderRow {
     value: String,
     status: ModuleStatus,
     meter: Option<f64>,
+    usage: Option<f64>,
+    section: ModuleSection,
 }
 
 #[derive(Debug, Clone, Copy)]

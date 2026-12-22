@@ -129,7 +129,7 @@ theme_catalog! {
     // instead of shouting. Saturation is pushed on purpose — this palette is
     // meant to look like a lit cabinet, not a muted terminal theme.
     Arcade => "arcade",
-        fg: "#d6ecff", bg: "#08101e", muted: "#5a7290",
+        fg: "#d6ecff", bg: "#08101e", muted: "#738aa8",
         accents: ["#35d6ff", "#ffb86b", "#22f5c8", "#6ee7ff", "#6ee7ff", "#a78bfa", "#4a6b8a", "#ff5f6d"],
         mono: false;
     Hypr => "hypr",

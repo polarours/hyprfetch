@@ -1,6 +1,6 @@
 use crate::config::RuntimeConfig;
 use crate::logo::{self};
-use crate::model::{ModuleOutput, OutputRow, PaletteName, RenderStyle};
+use crate::model::{ModuleId, ModuleOutput, ModuleSection, OutputRow, PaletteName, RenderStyle};
 use crate::theme;
 use crate::util::truncate_visible;
 use unicode_width::UnicodeWidthStr;
@@ -365,7 +365,19 @@ fn render_info_lines(
         widest
     };
 
+    let mut previous_section: Option<ModuleSection> = None;
+
     for row in rows {
+        // A blank line wherever the group changes: the rows inside a group
+        // already read as a block, and without the break the whole table is
+        // one wall of twenty-odd lines.
+        if let Some(previous) = previous_section
+            && previous != row.section
+        {
+            lines.push(String::new());
+        }
+        previous_section = Some(row.section);
+
         let key = render_key(&row.key, options);
         let styled_key = style_key(&key, runtime.appearance.palette, colors_enabled);
         // A meter sits to the right of the value; reserve its width so the
@@ -377,6 +389,7 @@ fn render_info_lines(
         let styled_value = style_value(
             &value,
             row.status,
+            row.usage,
             runtime.appearance.palette,
             colors_enabled,
         );
@@ -454,6 +467,7 @@ fn render_dense(
         let styled_value = style_value(
             &value,
             row.status,
+            row.usage,
             runtime.appearance.palette,
             colors_enabled,
         );
@@ -511,12 +525,25 @@ fn render_minimal(
 fn flatten_rows(outputs: &[ModuleOutput]) -> Vec<RenderRow> {
     let mut rows = Vec::new();
     for output in outputs {
-        for OutputRow { key, value, meter } in &output.rows {
+        let section = output
+            .id
+            .parse::<ModuleId>()
+            .map(ModuleId::section)
+            .unwrap_or(ModuleSection::Other);
+        for OutputRow {
+            key,
+            value,
+            meter,
+            usage,
+        } in &output.rows
+        {
             rows.push(RenderRow {
                 key: key.clone(),
                 value: value.clone(),
                 status: output.status,
                 meter: *meter,
+                usage: *usage,
+                section,
             });
         }
     }
@@ -535,6 +562,12 @@ fn flatten_rows(outputs: &[ModuleOutput]) -> Vec<RenderRow> {
                 .unwrap_or_else(|| "unavailable".to_string()),
             status: output.status,
             meter: None,
+            usage: None,
+            section: output
+                .id
+                .parse::<ModuleId>()
+                .map(ModuleId::section)
+                .unwrap_or(ModuleSection::Other),
         })
         .collect()
 }
@@ -723,6 +756,80 @@ mod tests {
 
         let rendered = render_text_with_width(&outputs, &runtime, None).0;
         assert_eq!(rendered, "OS  Arch Linux\n");
+    }
+
+    #[test]
+    fn a_blank_line_separates_the_groups() {
+        // Identity, hardware, compositor and rice are four blocks. Rows in the
+        // same block stay adjacent; a group change inserts one empty line.
+        let runtime = RuntimeConfig {
+            appearance: AppearanceConfig {
+                style: RenderStyle::Compact,
+                palette: PaletteName::Hypr,
+                color: ColorMode::Never,
+                plain: true,
+                color_bars: false,
+                padding: 1,
+                separator: "  ".to_string(),
+            },
+            logo: LogoPreset::None,
+            resolved_logo: LogoPreset::None,
+            custom_logo: None,
+            logo_image: None,
+            logo_image_cols: 30,
+            modules: vec![ModuleConfig::from(ModuleId::Os)],
+            plugins: Vec::new(),
+            json: false,
+            fast: false,
+            redact: false,
+            live_phase: None,
+            live: true,
+            diagnostics: false,
+            doctor: false,
+            retro: false,
+            icons: false,
+            animation: crate::animation::RevealStyle::Static,
+            watch: false,
+            watch_interval: 1,
+        };
+        let outputs = vec![
+            ModuleOutput::ok(
+                ModuleId::Os,
+                vec![OutputRow::new("OS", "Arch Linux")],
+                json!({}),
+            ),
+            ModuleOutput::ok(
+                ModuleId::Kernel,
+                vec![OutputRow::new("Kernel", "7.3.9")],
+                json!({}),
+            ),
+            ModuleOutput::ok(ModuleId::Cpu, vec![OutputRow::new("CPU", "i7")], json!({})),
+            ModuleOutput::ok(
+                ModuleId::Hyprland,
+                vec![OutputRow::new("Hyprland", "0.57.2")],
+                json!({}),
+            ),
+            ModuleOutput::ok(
+                ModuleId::Theme,
+                vec![OutputRow::new("Theme", "WhiteSur-Dark")],
+                json!({}),
+            ),
+        ];
+
+        let rendered = render_text_with_width(&outputs, &runtime, None).0;
+        let lines: Vec<&str> = rendered.lines().collect();
+        assert_eq!(lines.len(), 8, "expected 4 rows and 3 blanks: {lines:?}");
+        assert_eq!(lines[2], "");
+        assert_eq!(lines[4], "");
+        assert_eq!(lines[6], "");
+        assert!(lines[0].ends_with("OS  Arch Linux"));
+        assert!(
+            lines[1].ends_with("Kernel  7.3.9"),
+            "OS and Kernel share a group"
+        );
+        assert!(lines[3].ends_with("CPU  i7"));
+        assert!(lines[5].ends_with("Hyprland  0.57.2"));
+        assert!(lines[7].ends_with("Theme  WhiteSur-Dark"));
     }
 
     #[test]

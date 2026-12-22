@@ -20,6 +20,11 @@ pub struct BatteryInfo {
     pub name: String,
     pub capacity_percent: Option<u8>,
     pub status: Option<String>,
+    /// Full-charge capacity as a percentage of the design capacity. This is how
+    /// worn a cell is: 87% means it now holds 87% of what it did when new.
+    pub health_percent: Option<u8>,
+    /// Charge cycles the firmware reports, when it exposes the counter.
+    pub cycle_count: Option<u32>,
 }
 
 fn read_disk_info(mount: &str) -> Result<DiskInfo, ProviderError> {
@@ -100,6 +105,21 @@ fn unescape_mountinfo_field(value: &str) -> String {
         .replace("\\134", "\\")
 }
 
+/// Health from the two capacity files the kernel exposes. `energy_*` is
+/// microwatt-hours, `charge_*` is microamp-hours; which pair exists depends on
+/// the driver, so try both.
+fn battery_health(path: &std::path::Path) -> Option<u8> {
+    let read_number =
+        |name: &str| -> Option<u64> { read_trimmed(path.join(name)).ok()?.parse::<u64>().ok() };
+    let full = read_number("energy_full").or_else(|| read_number("charge_full"))?;
+    let design = read_number("energy_full_design").or_else(|| read_number("charge_full_design"))?;
+    if design == 0 {
+        return None;
+    }
+    let percent = (full as f64 / design as f64 * 100.0).round();
+    Some(percent.clamp(0.0, 100.0) as u8)
+}
+
 fn read_battery_info() -> Result<Vec<BatteryInfo>, ProviderError> {
     let entries = fs::read_dir("/sys/class/power_supply").map_err(ProviderError::io)?;
     let mut batteries = Vec::new();
@@ -128,11 +148,17 @@ fn read_battery_info() -> Result<Vec<BatteryInfo>, ProviderError> {
         let status = read_trimmed(path.join("status"))
             .ok()
             .filter(|value| !value.is_empty());
+        let health_percent = battery_health(&path);
+        let cycle_count = read_trimmed(path.join("cycle_count"))
+            .ok()
+            .and_then(|value| value.parse::<u32>().ok());
 
         batteries.push(BatteryInfo {
             name,
             capacity_percent,
             status,
+            health_percent,
+            cycle_count,
         });
     }
 

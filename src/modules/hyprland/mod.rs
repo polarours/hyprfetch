@@ -115,6 +115,39 @@ mod tests {
         }
     }
 
+    #[test]
+    fn the_session_signature_row_can_be_hidden() {
+        let fixture = |name: &str| {
+            std::fs::read_to_string(format!("tests/fixtures/hyprctl/{name}.json")).unwrap()
+        };
+        let providers = Providers::with_hypr_runner(Arc::new(MockRunner {
+            payloads: HashMap::from([
+                ("version".to_string(), fixture("version")),
+                ("activeworkspace".to_string(), fixture("activeworkspace")),
+                ("workspaces".to_string(), fixture("workspaces")),
+                ("monitors".to_string(), fixture("monitors")),
+                ("clients".to_string(), fixture("clients")),
+            ]),
+        }));
+        let runtime = runtime();
+        let context = ModuleContext {
+            runtime: &runtime,
+            providers: &providers,
+        };
+        let module = build_module(ModuleId::Hyprland);
+
+        let shown = module.run(&context, &ModuleConfig::from(ModuleId::Hyprland));
+        assert!(shown.rows.iter().any(|row| row.key == "Session"));
+
+        let mut config = ModuleConfig::from(ModuleId::Hyprland);
+        config
+            .options
+            .insert("show_session".to_string(), toml::Value::Boolean(false));
+        let hidden = module.run(&context, &config);
+        assert!(!hidden.rows.iter().any(|row| row.key == "Session"));
+        assert!(hidden.rows.iter().any(|row| row.key == "Workspace"));
+    }
+
     /// Every module has to stay usable when hyprctl is not there.
     #[test]
     fn every_module_survives_a_missing_hyprctl() {
