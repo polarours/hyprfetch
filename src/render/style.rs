@@ -33,11 +33,14 @@ pub(super) fn style_key(value: &str, palette: PaletteName, colors_enabled: bool)
     format!("{}{}\x1b[0m", theme::sgr(colors.muted), value)
 }
 
-/// Colour the load and size figures inside a value (a `53%`, an `8.1 GiB`, a
-/// `72°C`) so numbers read like game readouts instead of blending into prose.
-/// Everything else keeps the base tone.
+/// Colour only the percentage inside a value — the figure the thresholds
+/// speak about (a `53%`, a `91%`).
+///
+/// Sizes and readings stay in the value tone: "7.9 GiB / 15 GiB" is context,
+/// "(51%)" is the reading. Colouring every number turned a whole row orange
+/// and the warning lost its meaning — a row should have one coloured figure,
+/// not three.
 fn highlight_figures(value: &str, accent: &str, base: &str) -> String {
-    const UNITS: &[&str] = &["GiB", "MiB", "KiB", "GB", "MB", "KB", "TB", "°C"];
     let chars: Vec<char> = value.chars().collect();
     let mut out = String::new();
     let mut plain = String::new();
@@ -66,29 +69,12 @@ fn highlight_figures(value: &str, accent: &str, base: &str) -> String {
         }
 
         let percent = end < chars.len() && chars[end] == '%';
-        let unit = if percent {
-            false
-        } else {
-            let mut j = end;
-            while j < chars.len() && chars[j] == ' ' {
-                j += 1;
-            }
-            UNITS.iter().any(|unit| {
-                let len = unit.chars().count();
-                j + len <= chars.len() && chars[j..j + len].iter().copied().eq(unit.chars())
-            })
-        };
-
-        if percent || unit {
+        if percent {
             flush_plain(&mut out, &mut plain);
             let mut figure: String = chars[start..end].iter().collect();
-            if percent {
-                // Keep the sign with the number so "53%" reads as one figure.
-                figure.push('%');
-                i = end + 1;
-            } else {
-                i = end;
-            }
+            // Keep the sign with the number so "53%" reads as one figure.
+            figure.push('%');
+            i = end + 1;
             out.push_str(&format!("{}{}\x1b[0m", accent, figure));
         } else {
             plain.extend(chars[start..i].iter());
@@ -452,15 +438,16 @@ mod tests {
         let accent = "\x1b[38;2;1;2;3m";
         let base = "\x1b[38;2;4;5;6m";
         let styled = highlight_figures("8.1 GiB / 15 GiB (53%)", accent, base);
-        assert!(
-            styled.contains(&format!("{accent}8.1\x1b[0m")),
-            "size figure: {styled}"
-        );
+        // Only the percentage is accented; sizes are context and stay in the
+        // value tone.
         assert!(
             styled.contains(&format!("{accent}53%\x1b[0m")),
             "percent figure: {styled}"
         );
-        // Units and prose keep the base tone.
+        assert!(
+            !styled.contains(&format!("{accent}8.1")),
+            "size figure must stay in the base tone: {styled}"
+        );
         assert!(
             !styled.contains(&format!("{accent}GiB")),
             "unit must not be accented"
