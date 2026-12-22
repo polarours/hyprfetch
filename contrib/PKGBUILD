@@ -1,6 +1,6 @@
 # Maintainer: polarours <polarours@github.com>
 pkgname=hyprfetch-git
-pkgver=0.2.3.r17.gba239af
+pkgver=0.2.4.r29.gc4461a4
 pkgrel=1
 pkgdesc="Hyprland-native fetch utility for system, session, and rice state"
 arch=("x86_64" "aarch64")
