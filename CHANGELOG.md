@@ -5,6 +5,24 @@ All notable changes to hyprfetch will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `full = true` on the gpu module restores the long model string. The default
+  is now the short one: `NVIDIA RTX 4060 (8 GB)` instead of `NVIDIA GeForce
+  RTX 4060 Max-Q / Mobile (8188 MiB)` — the marketing prefix and the board
+  qualifier cost twenty-six columns without identifying the card any better.
+
+### Changed
+
+- Only the percentage inside a value takes the threshold colour. Sizes stay in
+  the value tone: `7.9 GiB / 15 GiB (51%)` is one coloured figure instead of
+  three, so a warning is still a warning.
+- CPU model strings drop the `(R)` / `(TM)` marks.
+- The README screenshots were re-recorded for the current look (grouped
+  blocks, short GPU name, percentage-only colour).
+
 ## [0.2.5] - 2026-12-22
 
 ### Added

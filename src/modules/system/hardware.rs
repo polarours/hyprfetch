@@ -23,6 +23,7 @@ impl Module for CpuModule {
         let usage = ctx.providers.system.cpu_usage();
         match (model, usage) {
             (Ok(cpu), Ok(usage)) => {
+                let cpu = clean_cpu_model(&cpu);
                 let row = format!(
                     "{cpu}  {percent:.1}% ({n} threads)",
                     percent = usage.usage_percent,
@@ -34,14 +35,24 @@ impl Module for CpuModule {
                     json!({ "model": cpu, "usage_percent": usage.usage_percent, "num_logical_cpus": usage.num_logical_cpus }),
                 )
             }
-            (Ok(cpu), Err(_)) => ModuleOutput::ok(
-                self.id(),
-                vec![OutputRow::new("CPU", &cpu)],
-                json!({ "model": cpu }),
-            ),
+            (Ok(cpu), Err(_)) => {
+                let cpu = clean_cpu_model(&cpu);
+                ModuleOutput::ok(
+                    self.id(),
+                    vec![OutputRow::new("CPU", &cpu)],
+                    json!({ "model": cpu }),
+                )
+            }
             (Err(error), _) => ModuleOutput::unavailable(self.id(), error.to_string()),
         }
     }
+}
+
+/// Drop the marketing marks /proc/cpuinfo carries: "(R)" and "(TM)" cost six
+/// columns and tell nobody anything. Runs of spaces left behind collapse.
+fn clean_cpu_model(model: &str) -> String {
+    let cleaned = model.replace("(R)", "").replace("(TM)", "");
+    cleaned.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 impl Module for GpuModule {
@@ -49,12 +60,19 @@ impl Module for GpuModule {
         ModuleId::Gpu
     }
 
-    fn run(&self, ctx: &ModuleContext<'_>, _config: &ModuleConfig) -> ModuleOutput {
+    fn run(&self, ctx: &ModuleContext<'_>, config: &ModuleConfig) -> ModuleOutput {
         match ctx.providers.system.gpu_info() {
             Ok(gpus) => {
+                let full = config.option_bool("full", false);
                 let joined = gpus
                     .iter()
-                    .map(|gpu| gpu.display_name())
+                    .map(|gpu| {
+                        if full {
+                            gpu.display_name()
+                        } else {
+                            gpu.short_display_name()
+                        }
+                    })
                     .collect::<Vec<_>>()
                     .join(", ");
                 // Multiple GPUs can each report utilization; draw one bar for
@@ -154,5 +172,14 @@ mod tests {
     fn calculates_memory_usage_percent() {
         assert_eq!(memory_usage_percent(512, 1024), 50.0);
         assert_eq!(memory_usage_percent(512, 0), 0.0);
+    }
+
+    #[test]
+    fn cpu_model_drops_marketing_marks() {
+        assert_eq!(
+            clean_cpu_model("Intel(R) Core(TM) i7-14700HX"),
+            "Intel Core i7-14700HX"
+        );
+        assert_eq!(clean_cpu_model("AMD Ryzen 9 7945HX"), "AMD Ryzen 9 7945HX");
     }
 }

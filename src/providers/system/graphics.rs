@@ -19,6 +19,35 @@ pub struct GpuInfo {
 }
 
 impl GpuInfo {
+    /// The short label used for the GPU row: the marketing prefix and the
+    /// board qualifier are dropped and the VRAM is rounded to GB, so
+    /// `NVIDIA GeForce RTX 4060 Max-Q / Mobile (8188 MiB)` becomes
+    /// `NVIDIA RTX 4060 (8 GB)`. The full string stays in [`display_name`],
+    /// reachable with `full = true` on the module.
+    ///
+    /// A card with no model name has nothing to shorten: it keeps the long
+    /// vendor + device-id fallback.
+    pub fn short_display_name(&self) -> String {
+        let Some(model) = self.model.as_deref() else {
+            return self.display_name();
+        };
+        let short_model = shorten_gpu_model(model);
+        let base = if starts_with_vendor(&short_model, &self.vendor) {
+            short_model
+        } else {
+            format!("{} {}", self.vendor, short_model)
+        };
+        let base = match self.vram_mib {
+            Some(vram) => format!("{base} ({})", format_vram(vram)),
+            None => base,
+        };
+        if let Some(usage) = self.usage_percent {
+            format!("{base} ({usage:.1}%)")
+        } else {
+            base
+        }
+    }
+
     pub fn display_name(&self) -> String {
         let base = match (&self.model, self.vram_mib) {
             (Some(model), Some(vram)) if starts_with_vendor(model, &self.vendor) => {
@@ -153,6 +182,50 @@ fn starts_with_vendor(model: &str, vendor: &str) -> bool {
     model
         .to_ascii_lowercase()
         .starts_with(&vendor.to_ascii_lowercase())
+}
+
+/// `GeForce RTX 4060 Max-Q / Mobile` → `RTX 4060`. Marketing prefixes and
+/// board qualifiers are the parts that make a GPU name twice as long as it
+/// needs to be in a table; the model number is what identifies the card.
+fn shorten_gpu_model(model: &str) -> String {
+    let mut name = model.trim().to_string();
+
+    for prefix in ["geforce ", "radeon "] {
+        if name.len() > prefix.len() && name.to_ascii_lowercase().starts_with(prefix) {
+            name = name[prefix.len()..].trim().to_string();
+            break;
+        }
+    }
+
+    const SUFFIXES: &[&str] = &[
+        " max-q / mobile",
+        " / mobile",
+        " laptop gpu",
+        " mobile gpu",
+        " mobile",
+        " laptop",
+        " max-q",
+    ];
+    loop {
+        let lower = name.to_ascii_lowercase();
+        match SUFFIXES.iter().find(|suffix| lower.ends_with(*suffix)) {
+            Some(suffix) if name.len() > suffix.len() => {
+                name.truncate(name.len() - suffix.len());
+                name = name.trim().to_string();
+            }
+            _ => break,
+        }
+    }
+    name
+}
+
+/// VRAM as a one-number figure: 8188 MiB is 8 GB, 512 MiB stays in MB.
+fn format_vram(mib: u64) -> String {
+    if mib >= 1024 {
+        format!("{} GB", (mib as f64 / 1024.0).round() as u64)
+    } else {
+        format!("{mib} MB")
+    }
 }
 
 fn read_gpu_usage(
@@ -473,6 +546,47 @@ mod tests {
         let intel = parse_pci_ids(raw, "8086", "7d55").unwrap();
         assert_eq!(intel.vendor, "Intel Corporation");
         assert_eq!(intel.device, "Intel Arc Graphics");
+    }
+
+    #[test]
+    fn gpu_short_name_drops_brand_and_board_qualifier() {
+        let gpu = GpuInfo {
+            vendor: "NVIDIA".to_string(),
+            device_id: "0x28e0".to_string(),
+            model: Some("GeForce RTX 4060 Max-Q / Mobile".to_string()),
+            vram_mib: Some(8188),
+            usage_percent: Some(45.0),
+        };
+        assert_eq!(gpu.short_display_name(), "NVIDIA RTX 4060 (8 GB) (45.0%)");
+        // The full form is still available for `full = true`.
+        assert_eq!(
+            gpu.display_name(),
+            "NVIDIA GeForce RTX 4060 Max-Q / Mobile (8188 MiB) (45.0%)"
+        );
+    }
+
+    #[test]
+    fn gpu_short_name_keeps_chips_without_a_brand_prefix() {
+        let gpu = GpuInfo {
+            vendor: "Intel".to_string(),
+            device_id: "0x7d55".to_string(),
+            model: Some("Intel Arc Graphics".to_string()),
+            vram_mib: None,
+            usage_percent: None,
+        };
+        assert_eq!(gpu.short_display_name(), "Intel Arc Graphics");
+    }
+
+    #[test]
+    fn gpu_short_name_falls_back_when_there_is_no_model() {
+        let gpu = GpuInfo {
+            vendor: "NVIDIA".to_string(),
+            device_id: "0x1234".to_string(),
+            model: None,
+            vram_mib: Some(512),
+            usage_percent: None,
+        };
+        assert_eq!(gpu.short_display_name(), "NVIDIA 0x1234 (512 MiB)");
     }
 
     #[test]
