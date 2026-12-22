@@ -72,7 +72,7 @@ impl Module for HyprlandModule {
                 // The overview repeats what Workspace, Clients and Focused
                 // already say (one workspace, three windows, the monitor);
                 // `show_session = false` drops the summary, not the data.
-                if config.option_bool("show_session", true) {
+                if config.option_bool("show_session", false) {
                     rows.push(OutputRow::new(
                         "Session",
                         session_overview(monitors, workspaces, clients.len()),

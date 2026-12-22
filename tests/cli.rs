@@ -593,8 +593,8 @@ fn theme_file_overrides_look_but_not_modules() {
     // The module set is unchanged by the theme file: still the curated default
     // (a theme file carries looks, never module lists).
     let count = json.as_array().unwrap().len();
-    assert!(
-        (18..=24).contains(&count),
+    assert_eq!(
+        count, 13,
         "expected the curated default module set, got {count}"
     );
 }

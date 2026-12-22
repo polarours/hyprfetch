@@ -24,17 +24,11 @@ impl Preset {
         match self {
             Preset::All => ModuleId::default_order().to_vec(),
             // Kept in step with the shipped default config: a screenshot reads
-            // in one glance, and the diagnostics are one --preset all away.
+            // in one glance, and every diagnostic is one --preset all away.
             Preset::Rice => vec![
                 ModuleId::Os,
-                ModuleId::Host,
-                ModuleId::Bios,
-                ModuleId::Board,
-                ModuleId::Chassis,
                 ModuleId::Kernel,
-                ModuleId::InitSystem,
                 ModuleId::Uptime,
-                ModuleId::Packages,
                 ModuleId::Shell,
                 ModuleId::Terminal,
                 ModuleId::Cpu,
@@ -43,13 +37,8 @@ impl Preset {
                 ModuleId::Swap,
                 ModuleId::Disk,
                 ModuleId::Battery,
-                ModuleId::PowerAdapter,
-                ModuleId::Network,
-                ModuleId::Datetime,
                 ModuleId::Hyprland,
-                ModuleId::HyprWorkspaces,
                 ModuleId::Theme,
-                ModuleId::Wallpaper,
             ],
             Preset::Minimal => vec![
                 ModuleId::Os,
@@ -122,12 +111,14 @@ mod tests {
         let rice = Preset::Rice.modules();
         let minimal = Preset::Minimal.modules();
         assert!(rice.len() > minimal.len());
-        assert!(rice.contains(&ModuleId::Wallpaper));
-        assert!(rice.contains(&ModuleId::HyprWorkspaces));
+        assert!(rice.contains(&ModuleId::Disk));
+        assert!(rice.contains(&ModuleId::Battery));
+        assert!(rice.contains(&ModuleId::Hyprland));
         // The diagnostics belong to the full preset, not the screenshot one.
         assert!(!rice.contains(&ModuleId::HyprRules));
         assert!(!rice.contains(&ModuleId::HyprBinds));
-        assert!(!minimal.contains(&ModuleId::Wallpaper));
+        assert!(!rice.contains(&ModuleId::Host));
+        assert!(!minimal.contains(&ModuleId::Disk));
         assert!(minimal.contains(&ModuleId::Cpu));
     }
 
@@ -148,6 +139,6 @@ mod tests {
             .find(|m| m.name == ModuleId::Os)
             .unwrap();
         assert_eq!(os.option_string("label").as_deref(), Some("Distro"));
-        assert!(config.modules.iter().any(|m| m.name == ModuleId::Wallpaper));
+        assert!(config.modules.iter().any(|m| m.name == ModuleId::Theme));
     }
 }

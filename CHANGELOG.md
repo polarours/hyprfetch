@@ -20,6 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the value tone: `7.9 GiB / 15 GiB (51%)` is one coloured figure instead of
   three, so a warning is still a warning.
 - CPU model strings drop the `(R)` / `(TM)` marks.
+- The shipped default set is trimmed to 13 modules: os, kernel, uptime, shell,
+  terminal, cpu, gpu, memory, swap, disk, battery, hyprland, theme — 17 rows in
+  four groups, 22 lines with the header and the blank lines. Host, firmware,
+  init, packages, power adapter, network, datetime, workspaces and wallpaper
+  are one `--preset all` or config line away. `show_session`, `show_icons` and
+  `show_cursor` now default off.
 - The README screenshots were re-recorded for the current look (grouped
   blocks, short GPU name, percentage-only colour).
 

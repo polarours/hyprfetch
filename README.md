@@ -416,11 +416,10 @@ A plugin that fails or times out keeps its reason in the output, so a broken plu
 
 ## Defaults
 
-The shipped default is a curated 24-module set — identity, hardware, memory
-and swap, storage, session and the Hyprland headline (version, workspaces,
-theme, wallpaper) — which lands around 37 rows, blank lines between the four
-groups, the length of a screenshot. Everything else is diagnostics and is one
-flag away:
+The shipped default is a curated 13-module set — identity, hardware, memory
+and swap, storage, battery, the Hyprland headline and the GTK theme and font —
+which lands at 22 lines, blank lines between the four groups: the length of a
+screenshot. Everything else is diagnostics and is one flag away:
 
 ```bash
 hyprfetch --preset all       # every module

@@ -36,28 +36,10 @@ preset = "auto"
 name = "os"
 
 [[modules]]
-name = "host"
-
-[[modules]]
-name = "bios"
-
-[[modules]]
-name = "board"
-
-[[modules]]
-name = "chassis"
-
-[[modules]]
 name = "kernel"
 
 [[modules]]
-name = "init-system"
-
-[[modules]]
 name = "uptime"
-
-[[modules]]
-name = "packages"
 
 [[modules]]
 name = "shell"
@@ -74,9 +56,9 @@ name = "gpu"
 [[modules]]
 name = "memory"
 
-
 [[modules]]
 name = "swap"
+
 [[modules]]
 name = "disk"
 
@@ -84,25 +66,10 @@ name = "disk"
 name = "battery"
 
 [[modules]]
-name = "power-adapter"
-
-[[modules]]
-name = "network"
-
-[[modules]]
-name = "datetime"
-
-[[modules]]
 name = "hyprland"
 
 [[modules]]
-name = "hypr-workspaces"
-
-[[modules]]
 name = "theme"
-
-[[modules]]
-name = "wallpaper"
 
 # Command plugins are optional. Uncomment and customize when needed.
 # [[plugins]]

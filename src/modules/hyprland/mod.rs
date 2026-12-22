@@ -116,7 +116,7 @@ mod tests {
     }
 
     #[test]
-    fn the_session_signature_row_can_be_hidden() {
+    fn the_session_summary_is_opt_in() {
         let fixture = |name: &str| {
             std::fs::read_to_string(format!("tests/fixtures/hyprctl/{name}.json")).unwrap()
         };
@@ -136,16 +136,18 @@ mod tests {
         };
         let module = build_module(ModuleId::Hyprland);
 
-        let shown = module.run(&context, &ModuleConfig::from(ModuleId::Hyprland));
-        assert!(shown.rows.iter().any(|row| row.key == "Session"));
+        // The overview repeats Workspace/Clients/Focused, so it is off unless
+        // the config asks for it.
+        let hidden = module.run(&context, &ModuleConfig::from(ModuleId::Hyprland));
+        assert!(!hidden.rows.iter().any(|row| row.key == "Session"));
+        assert!(hidden.rows.iter().any(|row| row.key == "Workspace"));
 
         let mut config = ModuleConfig::from(ModuleId::Hyprland);
         config
             .options
-            .insert("show_session".to_string(), toml::Value::Boolean(false));
-        let hidden = module.run(&context, &config);
-        assert!(!hidden.rows.iter().any(|row| row.key == "Session"));
-        assert!(hidden.rows.iter().any(|row| row.key == "Workspace"));
+            .insert("show_session".to_string(), toml::Value::Boolean(true));
+        let shown = module.run(&context, &config);
+        assert!(shown.rows.iter().any(|row| row.key == "Session"));
     }
 
     /// Every module has to stay usable when hyprctl is not there.

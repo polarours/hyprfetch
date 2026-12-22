@@ -18,8 +18,8 @@ impl Module for ThemeModule {
             Ok(theme) => {
                 let compact = config.option_bool("compact", false);
                 let show_font = config.option_bool("show_font", true);
-                let show_icons = config.option_bool("show_icons", true);
-                let show_cursor = config.option_bool("show_cursor", true);
+                let show_icons = config.option_bool("show_icons", false);
+                let show_cursor = config.option_bool("show_cursor", false);
                 if compact {
                     return ModuleOutput::ok(
                         self.id(),
