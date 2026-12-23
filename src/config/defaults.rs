@@ -26,6 +26,8 @@ palette = "arcade"
 color = "auto"
 plain = false
 color_bars = true
+# Draw the `▰▰▱▱…` usage bar after CPU/GPU/memory/swap rows.
+meters = false
 padding = 1
 separator = "  "
 

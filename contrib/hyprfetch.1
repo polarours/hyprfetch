@@ -77,6 +77,17 @@ can be overridden for one run.
 .B \-\-no\-retro
 Disable the default arcade styling and print the plain fetch look.
 .TP
+.B \-\-meters
+Draw the usage meter (the
+.BR ▰▰▱▱… 
+bar) after CPU, GPU, memory and swap rows. Off by default; the row also takes
+.B meters = true
+in the
+.B [appearance]
+table. With
+.B --no-meters
+the bar can be hidden for one run when the config turns it on.
+.TP
 .B \-\-fast
 Skip the expensive probes (CPU sampling, GPU vendor tools, audio, network and
 media commands) for a near-instant render. Every row stays, with the values

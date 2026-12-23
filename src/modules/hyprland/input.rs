@@ -350,6 +350,7 @@ mod tests {
                 color: ColorMode::Never,
                 plain: false,
                 color_bars: false,
+                meters: false,
                 padding: 1,
                 separator: "  ".to_string(),
             },

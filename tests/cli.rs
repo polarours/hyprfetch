@@ -635,6 +635,7 @@ fn retro_adds_arcade_flair_without_replacing_fetch_layout() {
         .unwrap()
         .args([
             "--retro",
+            "--meters",
             "--color",
             "always",
             "--animation",

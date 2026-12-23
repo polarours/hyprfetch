@@ -86,6 +86,11 @@ pub struct AppearanceConfig {
     pub color: ColorMode,
     pub plain: bool,
     pub color_bars: bool,
+    /// Draw the usage meter (the `▰▰▱▱…` bar) after CPU/GPU/memory/swap.
+    /// Off unless the user asks for it: the percentages already carry the
+    /// thresholds, and the bar is what widens the table and leaves a hole in
+    /// front of the shorter rows.
+    pub meters: bool,
     pub padding: usize,
     pub separator: String,
 }
@@ -98,6 +103,7 @@ impl Default for AppearanceConfig {
             color: ColorMode::Auto,
             plain: false,
             color_bars: true,
+            meters: false,
             padding: 1,
             separator: "  ".to_string(),
         }

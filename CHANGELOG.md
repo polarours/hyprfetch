@@ -5,6 +5,15 @@ All notable changes to hyprfetch will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The usage meters are opt-in now: `--meters` (or `meters = true` under
+  `[appearance]`) draws the `▰▰▱▱…` bar after CPU, GPU, memory and swap. Off
+  by default — the percentage already carries the threshold colour, and the
+  bar was what widened the table and left a hole in front of the shorter rows.
+
 ## [0.2.6] - 2026-12-23
 
 ### Added

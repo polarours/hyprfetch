@@ -74,11 +74,11 @@
 
 ### Output &amp; presentation
 
-- Styled split layout with the running distro's own logo shown as drawn, a session title, optional color bars and arcade energy meters (`▰▰▰▰▰▱▱▱▱▱▱▱▱▱`: lit cells for the load, hollow cells for the remainder)
+- Styled split layout with the running distro's own logo shown as drawn, a session title, optional color bars and — with `--meters` — arcade energy meters (`▰▰▰▰▰▱▱▱▱▱▱▱▱▱`: lit cells for the load, hollow cells for the remainder)
 - Arcade button labels: keys render as upper-case `[CPU]`, `[MEMORY]`, `[KERNEL]` tags, padded so every value starts in the same column
 - Nerd Font glyphs sit in front of every label by default (` CPU`, ` MEMORY`); `--no-icons` / `icons = false` turns them off for terminals whose font lacks the private-use glyphs
 - `--logo-image shot.png` draws a real PNG as the logo through the kitty graphics protocol, sized to fill the height of the info block and placed beside it; it falls back to the text logo on terminals without the protocol
-- Figures in the values (`53%`, `8.1 GiB`, `72°C`) are picked out in the theme accent, so numbers read like a game HUD
+- The percentage in a value (`53%`) is picked out in the load colour — green under 60%, amber under 85%, red at or above it — while sizes stay in the value tone, so one figure carries the warning
 - Width-aware layout fallback: a narrower logo, then denser text layouts on narrow terminals, with core system and Hyprland rows prioritized over auxiliary ones
 - Four reveal animations, `--watch` refresh, plain/minimal/JSON/diagnostics modes, configurable module order, user-defined labels and command plugins
 
@@ -111,6 +111,7 @@ hyprfetch --preset minimal      # short core rows
 hyprfetch --preset all          # every default module
 hyprfetch --fast                # near-instant render (~18 ms)
 hyprfetch --no-icons            # plain labels, for fonts without Nerd Font glyphs
+hyprfetch --meters              # draw the usage bars after CPU/GPU/memory/swap
 hyprfetch --redact              # scrub account, host, IPs, SSID and serials before a screenshot
 hyprfetch --live                # animate in place until Ctrl+C (owns the screen)
 hyprfetch --logo-image me.png   # draw a PNG logo (kitty / ghostty / WezTerm)

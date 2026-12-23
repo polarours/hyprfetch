@@ -95,6 +95,12 @@ pub struct CliArgs {
     /// Disable the default arcade styling.
     #[arg(long)]
     pub no_retro: bool,
+    /// Draw a usage meter after CPU, GPU, memory and swap rows.
+    #[arg(long)]
+    pub meters: bool,
+    /// Hide the usage meters (the default).
+    #[arg(long)]
+    pub no_meters: bool,
     /// Force Nerd Font icons on (they are already the default).
     #[arg(long)]
     pub icons: bool,

@@ -307,6 +307,7 @@ fn render_info_lines(
     options: InfoRenderOptions,
 ) -> Vec<String> {
     let mut lines = Vec::new();
+    let meters = runtime.appearance.meters;
 
     if options.include_header
         && let Some(title) = header_title()
@@ -351,7 +352,7 @@ fn render_info_lines(
     // stickers placed by hand.
     let meter_column = {
         let mut widest = 0;
-        for row in rows.iter().filter(|row| row.meter.is_some()) {
+        for row in rows.iter().filter(|row| meters && row.meter.is_some()) {
             let key = render_key(&row.key, options);
             let value_budget = options
                 .value_width
@@ -382,9 +383,13 @@ fn render_info_lines(
         let styled_key = style_key(&key, runtime.appearance.palette, colors_enabled);
         // A meter sits to the right of the value; reserve its width so the
         // value text never pushes the combined line past the available width.
-        let value_budget = options
-            .value_width
-            .map(|width| width.saturating_sub(if row.meter.is_some() { METER_WIDTH } else { 0 }));
+        let value_budget = options.value_width.map(|width| {
+            width.saturating_sub(if meters && row.meter.is_some() {
+                METER_WIDTH
+            } else {
+                0
+            })
+        });
         let value = truncate_row_value(&row.value, value_budget);
         let styled_value = style_value(
             &value,
@@ -395,6 +400,7 @@ fn render_info_lines(
         );
         let meter = row
             .meter
+            .filter(|_| meters)
             .map(|percent| {
                 style_meter(
                     percent,
@@ -408,7 +414,7 @@ fn render_info_lines(
         // carries the bar out to the shared column rather than adding a second
         // fixed gap. Unmetered rows take no padding: they are not part of the
         // gauge and should not be stretched to its width.
-        let pad = if row.meter.is_some() {
+        let pad = if meters && row.meter.is_some() {
             let width = UnicodeWidthStr::width(key.as_str())
                 + UnicodeWidthStr::width(runtime.appearance.separator.as_str())
                 + UnicodeWidthStr::width(value.as_str());
@@ -450,6 +456,7 @@ fn render_dense(
     terminal_width: Option<usize>,
 ) -> String {
     let mut output = String::new();
+    let meters = runtime.appearance.meters;
 
     for row in rows {
         let key_budget = terminal_width.unwrap_or(usize::MAX);
@@ -458,7 +465,11 @@ fn render_dense(
         // When the key fills the terminal, saturating_sub yields Some(0) and
         // the value is dropped. checked_sub returned None here, which meant
         // "no limit" and let the value overflow the terminal entirely.
-        let meter_width = if row.meter.is_some() { METER_WIDTH } else { 0 };
+        let meter_width = if meters && row.meter.is_some() {
+            METER_WIDTH
+        } else {
+            0
+        };
         let value_width = terminal_width.map(|width| {
             width.saturating_sub(key_width + UnicodeWidthStr::width(DENSE_SEPARATOR) + meter_width)
         });
@@ -473,6 +484,7 @@ fn render_dense(
         );
         let meter = row
             .meter
+            .filter(|_| meters)
             .map(|percent| {
                 style_meter(
                     percent,
@@ -715,6 +727,7 @@ mod tests {
                 color: ColorMode::Never,
                 plain: true,
                 color_bars: false,
+                meters: false,
                 padding: 1,
                 separator: "  ".to_string(),
             },
@@ -769,6 +782,7 @@ mod tests {
                 color: ColorMode::Never,
                 plain: true,
                 color_bars: false,
+                meters: false,
                 padding: 1,
                 separator: "  ".to_string(),
             },
@@ -841,6 +855,7 @@ mod tests {
                 color: ColorMode::Never,
                 plain: false,
                 color_bars: false,
+                meters: false,
                 padding: 1,
                 separator: "  ".to_string(),
             },
@@ -888,6 +903,7 @@ mod tests {
                 color: ColorMode::Never,
                 plain: true,
                 color_bars: false,
+                meters: false,
                 padding: 1,
                 separator: "  ".to_string(),
             },
@@ -937,6 +953,7 @@ mod tests {
                 color: ColorMode::Never,
                 plain: false,
                 color_bars: false,
+                meters: false,
                 padding: 1,
                 separator: "  ".to_string(),
             },
@@ -983,6 +1000,7 @@ mod tests {
                 color: ColorMode::Never,
                 plain: false,
                 color_bars: false,
+                meters: false,
                 padding: 1,
                 separator: "  ".to_string(),
             },
@@ -1025,6 +1043,7 @@ mod tests {
                 color: ColorMode::Never,
                 plain: true,
                 color_bars: false,
+                meters: false,
                 padding: 1,
                 separator: "  ".to_string(),
             },
@@ -1130,6 +1149,7 @@ mod tests {
                 color: ColorMode::Never,
                 plain: false,
                 color_bars: false,
+                meters: false,
                 padding: 1,
                 separator: "  ".to_string(),
             },
@@ -1185,6 +1205,7 @@ mod tests {
                 color: ColorMode::Never,
                 plain: false,
                 color_bars: false,
+                meters: false,
                 padding: 1,
                 separator: "  ".to_string(),
             },
@@ -1240,6 +1261,7 @@ mod tests {
                 color: ColorMode::Never,
                 plain: false,
                 color_bars: false,
+                meters: false,
                 padding: 1,
                 separator: "  ".to_string(),
             },
@@ -1301,6 +1323,7 @@ mod tests {
                 color: ColorMode::Never,
                 plain: false,
                 color_bars: false,
+                meters: false,
                 padding: 1,
                 separator: "  ".to_string(),
             },
@@ -1364,6 +1387,7 @@ mod tests {
                 color: ColorMode::Never,
                 plain: true,
                 color_bars: false,
+                meters: true,
                 padding: 1,
                 separator: "  ".to_string(),
             },
@@ -1399,6 +1423,56 @@ mod tests {
             rendered.contains("###......."),
             "a quarter-full ASCII usage bar is expected:\n{rendered}"
         );
+    }
+
+    #[test]
+    fn meters_are_opt_in() {
+        let mut runtime = RuntimeConfig {
+            appearance: AppearanceConfig {
+                style: RenderStyle::Compact,
+                palette: PaletteName::Hypr,
+                color: ColorMode::Never,
+                plain: true,
+                color_bars: false,
+                meters: false,
+                padding: 1,
+                separator: "  ".to_string(),
+            },
+            logo: LogoPreset::None,
+            resolved_logo: LogoPreset::None,
+            custom_logo: None,
+            logo_image: None,
+            logo_image_cols: 30,
+            modules: vec![ModuleConfig::from(ModuleId::Cpu)],
+            plugins: Vec::new(),
+            json: false,
+            fast: false,
+            redact: false,
+            live_phase: None,
+            live: true,
+            diagnostics: false,
+            doctor: false,
+            retro: false,
+            icons: false,
+            animation: crate::animation::RevealStyle::Static,
+            watch: false,
+            watch_interval: 1,
+        };
+        let outputs = vec![ModuleOutput::ok(
+            ModuleId::Cpu,
+            vec![OutputRow::metered("CPU", "i7 @ 25.4% (28 threads)", 25.4)],
+            json!({}),
+        )];
+
+        let off = render_text_with_width(&outputs, &runtime, None).0;
+        assert!(
+            !off.contains("###") && !off.contains('▰') && !off.contains('▱'),
+            "meters must stay off unless asked for:\n{off}"
+        );
+
+        runtime.appearance.meters = true;
+        let on = render_text_with_width(&outputs, &runtime, None).0;
+        assert!(on.contains("###......."), "meters on draws the bar:\n{on}");
     }
 
     #[test]

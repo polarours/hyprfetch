@@ -41,6 +41,7 @@ pub fn merge(cli: &CliArgs, config: AppConfig) -> RuntimeConfig {
     if let Some(style) = cli.style {
         appearance.style = style;
     }
+    appearance.meters = (cli.meters || appearance.meters) && !cli.no_meters;
     if appearance.plain {
         appearance.color = ColorMode::Never;
     }
@@ -172,6 +173,8 @@ mod tests {
             doctor: false,
             retro: false,
             no_retro: false,
+            meters: false,
+            no_meters: false,
             icons: false,
             no_icons: false,
             init_config: false,
@@ -240,6 +243,8 @@ mod tests {
             doctor: false,
             retro: false,
             no_retro: false,
+            meters: false,
+            no_meters: false,
             icons: false,
             no_icons: false,
             init_config: false,
@@ -298,6 +303,8 @@ mod tests {
             doctor: false,
             retro: false,
             no_retro: false,
+            meters: false,
+            no_meters: false,
             icons: false,
             no_icons: false,
             init_config: false,
@@ -372,6 +379,8 @@ mod tests {
             doctor: false,
             retro: false,
             no_retro: false,
+            meters: false,
+            no_meters: false,
             icons: false,
             no_icons: false,
             init_config: false,
@@ -444,6 +453,8 @@ mod tests {
             doctor: false,
             retro: false,
             no_retro: false,
+            meters: false,
+            no_meters: false,
             icons: false,
             no_icons: false,
             init_config: false,
@@ -514,6 +525,8 @@ mod tests {
             doctor: false,
             retro: false,
             no_retro: false,
+            meters: false,
+            no_meters: false,
             icons: false,
             no_icons: false,
             init_config: false,
@@ -582,6 +595,8 @@ mod tests {
             doctor: false,
             retro: false,
             no_retro: false,
+            meters: false,
+            no_meters: false,
             icons: false,
             no_icons: false,
             init_config: false,
