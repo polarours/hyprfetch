@@ -213,6 +213,7 @@ impl App {
     /// terminal and the mode allow it, printed at once otherwise.
     pub fn run_once(&self, cli: CliArgs) -> Result<()> {
         let (output, reveal) = self.render_with_reveal(cli)?;
+        send_icon_images(&output);
         animation::present(&output, &reveal);
         io::stdout().flush().ok();
         Ok(())
@@ -239,6 +240,7 @@ impl App {
 
         let delay = Duration::from_millis((1000 / fps.max(1)).max(40));
         let mut phase: u32 = 0;
+        let mut icon_images_sent = false;
         loop {
             runtime.live_phase = Some(phase);
             let (output, _) = render::render(&outputs, &runtime)?;
@@ -247,6 +249,10 @@ impl App {
             } else {
                 output
             };
+            if !icon_images_sent {
+                send_icon_images(&output);
+                icon_images_sent = true;
+            }
             print!("\x1b[H{output}\x1b[J");
             io::stdout().flush().ok();
             thread::sleep(delay);
@@ -258,6 +264,7 @@ impl App {
         let interval = Duration::from_secs(watch_interval_seconds(cli.watch_interval));
         let redraw = util::stdout_is_tty();
         let mut first = true;
+        let mut icon_images_sent = false;
 
         loop {
             if redraw && !first {
@@ -274,11 +281,27 @@ impl App {
             } else {
                 animation::Reveal::Static
             };
+            if !icon_images_sent {
+                send_icon_images(&output);
+                icon_images_sent = true;
+            }
             animation::present(&output, &reveal);
             first = false;
             io::stdout().flush().ok();
             thread::sleep(interval);
         }
+    }
+}
+
+/// Transmit the inline icon image once, ahead of the text that references it.
+///
+/// The placeholder cells in the output only address the image id; the PNG has
+/// to be sent first (quietly, as a virtual placement). Nothing is sent when the
+/// output carries no placeholder — piped renders, plain text, other terminals.
+fn send_icon_images(output: &str) {
+    if output.contains(crate::icon_image::PLACEHOLDER) {
+        print!("{}", crate::icon_image::transmission());
+        io::stdout().flush().ok();
     }
 }
 

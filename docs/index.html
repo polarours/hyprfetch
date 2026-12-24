@@ -176,7 +176,7 @@
   <div class="wrap hero">
     <img class="wordmark" src="assets/hyprfetch-wordmark.svg" alt="hyprfetch" />
     <p class="tagline">a <b>Hyprland-native</b> fetch utility</p>
-    <p class="sub">Live workspace, window and monitor state — plus the theme, wallpaper and daemons behind your rice. Nerd Font icons by default, a real PNG logo if you want one, rendered in ~50&nbsp;ms.</p>
+    <p class="sub">Live workspace, window and monitor state — plus the theme, wallpaper and daemons behind your rice. Nerd Font icons that follow the row, a real PNG logo if you want one, rendered in ~90&nbsp;ms.</p>
     <div class="cta">
       <a class="btn primary" href="#install">yay -S hyprfetch-git</a>
       <a class="btn" href="https://github.com/polarours/hyprfetch">View on GitHub</a>
@@ -212,7 +212,7 @@
         <div class="card c3">
           <div class="ic">03 / PRESENTATION</div>
           <h3>Made for screenshots</h3>
-          <p>Distro logos drawn from their own ASCII artwork, Nerd Font glyphs in front of every label, and 18 palettes. Point <code>--logo-image</code> at a PNG and it is drawn beside the rows. Width-aware layout that degrades gracefully.</p>
+          <p>Distro logos drawn from their own ASCII artwork, Nerd Font glyphs that follow the row (your distro's mark for OS, the penguin for the kernel, the vendor badge for GPU, kitty's own logo in the TERMINAL row with <code>--icon-images</code>), and 18 palettes. Point <code>--logo-image</code> at a PNG and it is drawn beside the rows. Width-aware layout that degrades gracefully.</p>
         </div>
       </div>
     </div>
@@ -249,7 +249,7 @@
       <div class="codebox"><span class="dollar">$</span><code>cargo install --path . --locked</code><button data-copy="cargo install --path . --locked">copy</button></div>
       <p class="lead" style="margin-top:22px">Then just run <code style="font-family:var(--mono);color:var(--cyan)">hyprfetch</code>. Need it faster? <code style="font-family:var(--mono);color:var(--cyan)">hyprfetch --fast</code> skips the expensive probes.</p>
       <p class="lead">Posting the screenshot somewhere? <code style="font-family:var(--mono);color:var(--cyan)">hyprfetch --redact</code> replaces your account name, hostname, private IP, Wi-Fi SSID and hardware serials before anything is printed — the rows and layout stay exactly as they are.</p>
-      <p class="lead">The default is a curated 21 modules (about 30 rows). <code style="font-family:var(--mono);color:var(--cyan)">--preset all</code> brings back every diagnostic, <code style="font-family:var(--mono);color:var(--cyan)">--preset minimal</code> trims it to seven.</p>
+      <p class="lead">The default is a curated 13-module set — 17 rows in four groups. <code style="font-family:var(--mono);color:var(--cyan)">--preset all</code> brings back every diagnostic, <code style="font-family:var(--mono);color:var(--cyan)">--preset minimal</code> trims it to 7 modules (11 rows).</p>
     </div>
   </section>
 </main>

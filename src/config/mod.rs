@@ -40,6 +40,11 @@ pub struct AppConfig {
     pub retro: bool,
     /// Replace [LABEL] tags with Nerd Font icons.
     pub icons: bool,
+    /// Draw a product logo (kitty's, for now) as an inline image in the icon
+    /// slot of a row, using the kitty graphics protocol's Unicode placeholders.
+    /// Opt-in: only kitty understands the placeholder cells, and the image id
+    /// rides in a truecolor foreground.
+    pub icon_images: bool,
     /// Artwork loaded from --logo-file (not serialized to config files).
     #[serde(skip)]
     pub custom_logo: Option<String>,
@@ -63,6 +68,7 @@ impl Default for AppConfig {
             live: false,
             retro: true,
             icons: true,
+            icon_images: false,
             custom_logo: None,
             logo_image: None,
             logo_image_cols: 0,
@@ -245,6 +251,7 @@ pub struct RuntimeConfig {
     pub doctor: bool,
     pub retro: bool,
     pub icons: bool,
+    pub icon_images: bool,
     pub animation: crate::animation::RevealStyle,
     pub fast: bool,
     /// Scrub identifying values before the output is printed.

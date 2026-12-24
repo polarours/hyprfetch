@@ -111,7 +111,24 @@ as the ceiling and the picture keeps its aspect ratio inside it.
 Force the Nerd Font glyph prefix on. This is already the default; the flag
 exists so a config with
 .B icons = false
-can be overridden for one run.
+can be overridden for one run. The glyph is chosen from the row's value: the
+OS row takes its distribution's logo from the Nerd Font
+.B linux-*
+set (and the penguin for a Linux without one), the Kernel row the penguin, the
+GPU row the vendor badge (boxed N, A or I for NVIDIA, AMD, Intel; the apple for
+Apple), and the Terminal row the emulator's mark (kitty, ghostty, foot, KDE,
+GNOME; the plain prompt elsewhere).
+.TP
+.B \-\-icon\-images
+Draw a product logo as a small inline image in the icon slot: inside kitty the
+TERMINAL row shows kitty's own logo via the kitty graphics protocol's Unicode
+placeholders. Off by default; the Nerd Font glyph is used elsewhere and in
+.B \-\-color never
+runs.
+.TP
+.B \-\-no\-icon\-images
+Force the Nerd Font glyph even when the config sets
+.BR icon_images = true .
 .TP
 .B \-\-live
 Animate after the first frame: a highlight walks down the logo and the title

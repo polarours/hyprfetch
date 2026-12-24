@@ -43,6 +43,21 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Terminal logos
+
+### kitty
+
+`assets/icons/kitty.png` is the kitty terminal's own logo, copied unmodified
+from the kitty repository:
+
+- Source: <https://github.com/kovidgoyal/kitty> (`logo/kitty.png`)
+- License: GNU General Public License v3.0, the license of the kitty
+  repository. hyprfetch is itself GPL-3.0-only (see `LICENSE`), so the logo
+  ships under the same terms.
+- Use: drawn inline in the TERMINAL row when hyprfetch runs inside kitty,
+  through the kitty graphics protocol's Unicode placeholders. The name is used
+  to identify the terminal; no endorsement is implied.
+
 ## Why MIT artwork can ship inside a GPL-3.0 program
 
 The two licenses are compatible in this direction: GPL-3.0 permits combining

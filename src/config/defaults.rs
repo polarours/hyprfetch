@@ -12,6 +12,12 @@ retro = true
 # icons = false or --no-icons if the terminal font lacks the private-use glyphs.
 icons = true
 
+# Draw kitty's own logo (assets/icons/kitty.png) as a small inline image in the
+# TERMINAL row when running inside kitty, using the kitty graphics protocol.
+# Off by default: the Nerd Font glyph is used everywhere else and in
+# --color never output. Turn it on with icon_images = true or --icon-images.
+icon_images = false
+
 # Draw a PNG as the logo and place the rows beside it. Needs the kitty graphics
 # protocol (kitty, ghostty, WezTerm); elsewhere the text logo is used. Setting
 # this turns the arcade view off, because a picture and a HUD cannot share the

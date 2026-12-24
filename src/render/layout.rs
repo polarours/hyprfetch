@@ -9,6 +9,7 @@ use super::style::METER_WIDTH;
 use super::style::color_bar;
 use super::style::colors_enabled;
 use super::style::style_key;
+use super::style::style_key_with_icon_image;
 use super::style::style_logo;
 use super::style::style_meter;
 use super::style::style_rule;
@@ -353,7 +354,7 @@ fn render_info_lines(
     let meter_column = {
         let mut widest = 0;
         for row in rows.iter().filter(|row| meters && row.meter.is_some()) {
-            let key = render_key(&row.key, options);
+            let key = render_key(&row.key, &row.value, options);
             let value_budget = options
                 .value_width
                 .map(|width| width.saturating_sub(METER_WIDTH));
@@ -379,8 +380,18 @@ fn render_info_lines(
         }
         previous_section = Some(row.section);
 
-        let key = render_key(&row.key, options);
-        let styled_key = style_key(&key, runtime.appearance.palette, colors_enabled);
+        let key = render_key(&row.key, &row.value, options);
+        let styled_key = match icon_image_id(&row, options, runtime, colors_enabled) {
+            Some(id) => {
+                let glyph = crate::icons::icon_for(&row.key, &row.value).unwrap_or(' ');
+                let label = key
+                    .strip_prefix(glyph)
+                    .and_then(|rest| rest.strip_prefix(' '))
+                    .unwrap_or(&key);
+                style_key_with_icon_image(label, id, runtime.appearance.palette)
+            }
+            None => style_key(&key, runtime.appearance.palette, colors_enabled),
+        };
         // A meter sits to the right of the value; reserve its width so the
         // value text never pushes the combined line past the available width.
         let value_budget = options.value_width.map(|width| {
@@ -584,12 +595,35 @@ fn flatten_rows(outputs: &[ModuleOutput]) -> Vec<RenderRow> {
         .collect()
 }
 
+/// Whether this row should show an inline image in its icon slot instead of a
+/// glyph, and the image id to address.
+///
+/// Opt-in (`--icon-images` / `icon_images = true`) and only in kitty, only
+/// when the glyph column exists at all (`--icons` with the bracketed labels),
+/// and only with colour on: the placeholder carries the image id in its
+/// foreground colour. Mono palettes and the `--logo-image` layout keep the
+/// glyph path.
+fn icon_image_id(
+    row: &RenderRow,
+    options: InfoRenderOptions,
+    runtime: &RuntimeConfig,
+    colors_enabled: bool,
+) -> Option<u32> {
+    if !runtime.icon_images || !options.icons || !options.include_header || !colors_enabled {
+        return None;
+    }
+    if runtime.appearance.palette.colors().mono || runtime.logo_image.is_some() {
+        return None;
+    }
+    crate::icon_image::icon_id_for(&row.key, &row.value)
+}
+
 /// Width reserved in front of a label when `--icons` is active: one glyph
 /// column plus one space. Rows without a mapped icon reserve the same space so
 /// every value keeps its column.
 const ICON_PREFIX_WIDTH: usize = 2;
 
-fn render_key(key: &str, options: InfoRenderOptions) -> String {
+fn render_key(key: &str, value: &str, options: InfoRenderOptions) -> String {
     // format!'s width counts Unicode scalar values, not display columns, so a
     // wide key would be padded too little and misalign the values.
     let key_width = UnicodeWidthStr::width(key);
@@ -600,7 +634,7 @@ fn render_key(key: &str, options: InfoRenderOptions) -> String {
         // are ambiguous-width and shift the layout when drawn two columns wide).
         let mut label = String::new();
         if options.icons {
-            match crate::icons::icon_for(key) {
+            match crate::icons::icon_for(key, value) {
                 Some(glyph) => {
                     label.push(glyph);
                     label.push(' ');
@@ -747,6 +781,7 @@ mod tests {
             doctor: false,
             retro: false,
             icons: false,
+            icon_images: false,
             animation: crate::animation::RevealStyle::Static,
             watch: false,
             watch_interval: 1,
@@ -802,6 +837,7 @@ mod tests {
             doctor: false,
             retro: false,
             icons: false,
+            icon_images: false,
             animation: crate::animation::RevealStyle::Static,
             watch: false,
             watch_interval: 1,
@@ -875,6 +911,7 @@ mod tests {
             doctor: false,
             retro: false,
             icons: false,
+            icon_images: false,
             animation: crate::animation::RevealStyle::Static,
             watch: false,
             watch_interval: 1,
@@ -923,6 +960,7 @@ mod tests {
             doctor: false,
             retro: false,
             icons: false,
+            icon_images: false,
             animation: crate::animation::RevealStyle::Static,
             watch: false,
             watch_interval: 1,
@@ -973,6 +1011,7 @@ mod tests {
             doctor: false,
             retro: false,
             icons: false,
+            icon_images: false,
             animation: crate::animation::RevealStyle::Static,
             watch: false,
             watch_interval: 1,
@@ -1020,6 +1059,7 @@ mod tests {
             doctor: false,
             retro: false,
             icons: false,
+            icon_images: false,
             animation: crate::animation::RevealStyle::Static,
             watch: false,
             watch_interval: 1,
@@ -1063,6 +1103,7 @@ mod tests {
             doctor: false,
             retro: false,
             icons: false,
+            icon_images: false,
             animation: crate::animation::RevealStyle::Static,
             watch: false,
             watch_interval: 1,
@@ -1169,6 +1210,7 @@ mod tests {
             doctor: false,
             retro: false,
             icons: false,
+            icon_images: false,
             animation: crate::animation::RevealStyle::Static,
             watch: false,
             watch_interval: 1,
@@ -1225,6 +1267,7 @@ mod tests {
             doctor: false,
             retro: false,
             icons: false,
+            icon_images: false,
             animation: crate::animation::RevealStyle::Static,
             watch: false,
             watch_interval: 1,
@@ -1281,6 +1324,7 @@ mod tests {
             doctor: false,
             retro: false,
             icons: false,
+            icon_images: false,
             animation: crate::animation::RevealStyle::Static,
             watch: false,
             watch_interval: 1,
@@ -1346,6 +1390,7 @@ mod tests {
             doctor: false,
             retro: false,
             icons: false,
+            icon_images: false,
             animation: crate::animation::RevealStyle::Static,
             watch: false,
             watch_interval: 1,
@@ -1407,6 +1452,7 @@ mod tests {
             doctor: false,
             retro: false,
             icons: false,
+            icon_images: false,
             animation: crate::animation::RevealStyle::Static,
             watch: false,
             watch_interval: 1,
@@ -1454,6 +1500,7 @@ mod tests {
             doctor: false,
             retro: false,
             icons: false,
+            icon_images: false,
             animation: crate::animation::RevealStyle::Static,
             watch: false,
             watch_interval: 1,
@@ -1493,11 +1540,11 @@ mod tests {
             max_line_width: None,
             include_header: true,
         };
-        assert_eq!(render_key("OS", options), "[OS]    ");
-        assert_eq!(render_key("Kernel", options), "[KERNEL]");
+        assert_eq!(render_key("OS", "", options), "[OS]    ");
+        assert_eq!(render_key("Kernel", "", options), "[KERNEL]");
         assert_eq!(
-            UnicodeWidthStr::width(render_key("OS", options).as_str()),
-            UnicodeWidthStr::width(render_key("Kernel", options).as_str())
+            UnicodeWidthStr::width(render_key("OS", "", options).as_str()),
+            UnicodeWidthStr::width(render_key("Kernel", "", options).as_str())
         );
     }
 }

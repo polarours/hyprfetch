@@ -33,6 +33,21 @@ pub(super) fn style_key(value: &str, palette: PaletteName, colors_enabled: bool)
     format!("{}{}\x1b[0m", theme::sgr(colors.muted), value)
 }
 
+/// Style a label whose icon slot is an inline image instead of a glyph.
+///
+/// The placeholder cells set their own foreground (the image id), so the muted
+/// label tone has to be restored right after them: without that `[TERMINAL]`
+/// would inherit the id colour.
+pub(super) fn style_key_with_icon_image(label: &str, id: u32, palette: PaletteName) -> String {
+    let colors = palette.colors();
+    format!(
+        "{}{}{}\x1b[0m",
+        crate::icon_image::placeholder_cells(id),
+        theme::sgr(colors.muted),
+        label
+    )
+}
+
 /// Colour only the percentage inside a value — the figure the thresholds
 /// speak about (a `53%`, a `91%`).
 ///

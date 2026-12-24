@@ -36,6 +36,7 @@ pub mod app;
 pub mod cache;
 pub mod cli;
 pub mod config;
+pub mod icon_image;
 pub mod icons;
 pub mod logo;
 pub mod logo_image;

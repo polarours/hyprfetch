@@ -107,6 +107,7 @@ pub fn merge(cli: &CliArgs, config: AppConfig) -> RuntimeConfig {
         // view off rather than fighting it for the same space.
         retro: (cli.retro || config.retro) && !cli.no_retro && !has_logo_image,
         icons: (cli.icons || config.icons) && !cli.no_icons,
+        icon_images: (cli.icon_images || config.icon_images) && !cli.no_icon_images,
         // The command line wins over the config file; the default tells the
         // two-phase story. The renderer gates the rest off where animation
         // cannot run.
@@ -177,6 +178,8 @@ mod tests {
             no_meters: false,
             icons: false,
             no_icons: false,
+            icon_images: false,
+            no_icon_images: false,
             init_config: false,
             print_config: false,
             no_config: false,
@@ -216,6 +219,7 @@ mod tests {
                 live: true,
                 retro: false,
                 icons: false,
+                icon_images: false,
 
                 custom_logo: None,
                 logo_image: None,
@@ -247,6 +251,8 @@ mod tests {
             no_meters: false,
             icons: false,
             no_icons: false,
+            icon_images: false,
+            no_icon_images: false,
             init_config: false,
             print_config: false,
             no_config: false,
@@ -292,6 +298,73 @@ mod tests {
     }
 
     #[test]
+    fn icon_images_are_opt_in() {
+        let mut cli = CliArgs {
+            config: None,
+            preset: None,
+            theme_file: None,
+            logo_file: None,
+            logo_image: None,
+            logo_image_cols: 0,
+            doctor: false,
+            retro: false,
+            no_retro: false,
+            meters: false,
+            no_meters: false,
+            icons: false,
+            no_icons: false,
+            icon_images: false,
+            no_icon_images: false,
+            init_config: false,
+            print_config: false,
+            no_config: false,
+            plain: false,
+            fast: false,
+            redact: false,
+            live: false,
+            no_live: false,
+            fps: 6,
+            animation: None,
+            share: false,
+            watch: false,
+            watch_interval: 1,
+            color: ColorMode::Auto,
+            modules: None,
+            theme: None,
+            style: None,
+            logo: None,
+            json: false,
+            diagnostics: false,
+            list_logos: false,
+            list_modules: false,
+            list_themes: false,
+        };
+        let config = AppConfig::default();
+
+        assert!(
+            !merge(&cli, config.clone()).icon_images,
+            "the Nerd Font glyph must stay the default"
+        );
+        cli.icon_images = true;
+        assert!(
+            merge(&cli, config.clone()).icon_images,
+            "--icon-images must turn it on"
+        );
+        cli.icon_images = false;
+        let mut with_config = config;
+        with_config.icon_images = true;
+        assert!(
+            merge(&cli, with_config.clone()).icon_images,
+            "config icon_images = true must turn it on"
+        );
+        cli.no_icon_images = true;
+        assert!(
+            !merge(&cli, with_config).icon_images,
+            "--no-icon-images must win over the config"
+        );
+    }
+
+    #[test]
     fn cli_plain_mode_overrides_config() {
         let cli = CliArgs {
             config: None,
@@ -307,6 +380,8 @@ mod tests {
             no_meters: false,
             icons: false,
             no_icons: false,
+            icon_images: false,
+            no_icon_images: false,
             init_config: false,
             print_config: false,
             no_config: false,
@@ -343,6 +418,7 @@ mod tests {
                 live: true,
                 retro: false,
                 icons: false,
+                icon_images: false,
 
                 custom_logo: None,
                 logo_image: None,
@@ -383,6 +459,8 @@ mod tests {
             no_meters: false,
             icons: false,
             no_icons: false,
+            icon_images: false,
+            no_icon_images: false,
             init_config: false,
             print_config: false,
             no_config: false,
@@ -421,6 +499,7 @@ mod tests {
                 live: true,
                 retro: false,
                 icons: false,
+                icon_images: false,
 
                 custom_logo: None,
                 logo_image: None,
@@ -457,6 +536,8 @@ mod tests {
             no_meters: false,
             icons: false,
             no_icons: false,
+            icon_images: false,
+            no_icon_images: false,
             init_config: false,
             print_config: false,
             no_config: false,
@@ -494,6 +575,7 @@ mod tests {
                 live: true,
                 retro: false,
                 icons: false,
+                icon_images: false,
 
                 custom_logo: None,
                 logo_image: None,
@@ -529,6 +611,8 @@ mod tests {
             no_meters: false,
             icons: false,
             no_icons: false,
+            icon_images: false,
+            no_icon_images: false,
             init_config: false,
             print_config: false,
             no_config: false,
@@ -566,6 +650,7 @@ mod tests {
                 live: true,
                 retro: false,
                 icons: false,
+                icon_images: false,
 
                 custom_logo: None,
                 logo_image: None,
@@ -599,6 +684,8 @@ mod tests {
             no_meters: false,
             icons: false,
             no_icons: false,
+            icon_images: false,
+            no_icon_images: false,
             init_config: false,
             print_config: false,
             no_config: false,
@@ -636,6 +723,7 @@ mod tests {
                 live: true,
                 retro: false,
                 icons: false,
+                icon_images: false,
 
                 custom_logo: None,
                 logo_image: None,

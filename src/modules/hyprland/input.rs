@@ -370,6 +370,7 @@ mod tests {
             doctor: false,
             retro: false,
             icons: false,
+            icon_images: false,
             animation: crate::animation::RevealStyle::Static,
             watch: false,
             watch_interval: 1,

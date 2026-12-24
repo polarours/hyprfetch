@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `--icon-images` (or `icon_images = true`) draws kitty's own logo
+  (`assets/icons/kitty.png`, from the kitty repository) as an inline image in
+  the TERMINAL row when running inside kitty: the PNG is transmitted once as a
+  quiet virtual placement and drawn with the kitty graphics protocol's Unicode
+  placeholder cells. Off by default; the Nerd Font cat glyph stays everywhere
+  else and in `--color never`, plain layouts or mono palettes.
+
+- The icon column follows the row's value: the OS row wears its distro's own
+  Nerd Font logo (Arch, Debian, Ubuntu, Fedora, Mint, NixOS, …; the penguin for
+  a Linux without a logo), the Kernel row the Linux mascot, the GPU row the
+  vendor badge — a boxed `N`, `A` or `I` for NVIDIA, AMD or Intel (Nerd Fonts
+  ships no wordmarks for them), or the apple for Apple — and the Terminal row
+  follows the emulator (kitty's cat, ghostty's ghost, foot's footprint, KDE's
+  gear, GNOME's foot; the plain prompt elsewhere).
+
 ### Changed
 
 - The usage meters are opt-in now: `--meters` (or `meters = true` under

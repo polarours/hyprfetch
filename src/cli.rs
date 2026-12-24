@@ -123,6 +123,13 @@ pub struct CliArgs {
     /// lacks the Nerd Font private-use glyphs.
     #[arg(long)]
     pub no_icons: bool,
+    /// Draw kitty's own logo in the TERMINAL row with the kitty graphics
+    /// protocol (only inside kitty; the Nerd Font glyph is the default).
+    #[arg(long)]
+    pub icon_images: bool,
+    /// Use the Nerd Font glyph in the icon slot instead of an image (default).
+    #[arg(long)]
+    pub no_icon_images: bool,
     /// List every logo preset the binary knows and exit.
     #[arg(long)]
     pub list_logos: bool,

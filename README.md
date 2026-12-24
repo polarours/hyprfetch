@@ -32,7 +32,7 @@
 </div>
 
 > [!IMPORTANT]
-> **hyprfetch 0.2.1 is an early, testing-stage release — not yet a stable version.**
+> **hyprfetch 0.2.6 is an early, testing-stage release — not yet a stable version.**
 > It is published on GitHub for feedback and real-world use, but the config format,
 > module IDs and output layout may still change between releases. Please report bugs
 > and rough edges through [GitHub Issues](https://github.com/polarours/hyprfetch/issues).
@@ -44,7 +44,7 @@
 
 - **Live compositor state, not just hardware.** Workspaces, clients, focused output, active window, monitors, keybinds and layer-shell surfaces are first-class rows, not an afterthought.
 - **Made for rice screenshots.** It knows your GTK theme, icons, cursor, font, wallpaper backend and the daemons that make the desktop work, and draws them in a palette that matches.
-- **Fast, focused and honest.** About 50 ms for the full render, 18 ms with `--fast`; unavailable modules stay out of the output instead of being faked. One binary, no runtime dependencies beyond the tools it probes.
+- **Fast, focused and honest.** About 90 ms for the default render, 33 ms with `--fast`; unavailable modules stay out of the output instead of being faked. One binary, no runtime dependencies beyond the tools it probes.
 
 ## Features
 
@@ -56,7 +56,7 @@
 - Local IP, load average (1/5/15 min), process count and logged-in users — all cheap local reads, no network calls
 - BIOS and mainboard from DMI, the init system that owns PID 1, `$VISUAL`/`$EDITOR`, and backlight brightness
 - `display` (resolution and refresh rate, Hyprland first then DRM); `weather` and `publicip` are opt-in only — they make a network request, so they never run unless you ask
-- `chassis` (SMBIOS type) and `poweradapter` (whether wall power is connected) join the default set; `bluetooth`, `diskio` and `netio` are opt-in because they run a command or sample `/proc` over a 150 ms window
+- `chassis` (SMBIOS type) and `poweradapter` (whether wall power is connected) are available but not in the default set; `bluetooth`, `diskio` and `netio` are opt-in because they run a command or sample `/proc` over a 150 ms window
 - `--redact` rewrites the identifying values — account name, hostname, private IPs, Wi-Fi SSID, hardware serials — before anything is printed, so a screenshot can go public without leaking them
 
 ### Hyprland session
@@ -76,7 +76,7 @@
 
 - Styled split layout with the running distro's own logo shown as drawn, a session title, optional color bars and — with `--meters` — arcade energy meters (`▰▰▰▰▰▱▱▱▱▱▱▱▱▱`: lit cells for the load, hollow cells for the remainder)
 - Arcade button labels: keys render as upper-case `[CPU]`, `[MEMORY]`, `[KERNEL]` tags, padded so every value starts in the same column
-- Nerd Font glyphs sit in front of every label by default (` CPU`, ` MEMORY`); `--no-icons` / `icons = false` turns them off for terminals whose font lacks the private-use glyphs
+- Nerd Font glyphs sit in front of every label by default (` CPU`, ` MEMORY`), and several follow the row: OS wears the distro's logo (Arch, Debian, …), Kernel the Linux penguin, GPU the vendor badge (boxed N / A / I for NVIDIA / AMD / Intel), Terminal the emulator's mark (kitty's cat, ghostty's ghost, …). Inside kitty, `--icon-images` / `icon_images = true` swaps the glyph for kitty's own logo image via the graphics protocol; `--no-icons` / `icons = false` turns the glyphs off for terminals whose font lacks the private-use glyphs
 - `--logo-image shot.png` draws a real PNG as the logo through the kitty graphics protocol, sized to fill the height of the info block and placed beside it; it falls back to the text logo on terminals without the protocol
 - The percentage in a value (`53%`) is picked out in the load colour — green under 60%, amber under 85%, red at or above it — while sizes stay in the value tone, so one figure carries the warning
 - Width-aware layout fallback: a narrower logo, then denser text layouts on narrow terminals, with core system and Hyprland rows prioritized over auxiliary ones
@@ -109,9 +109,10 @@ hyprfetch                       # default output
 hyprfetch --preset rice         # rice-screenshot preset
 hyprfetch --preset minimal      # short core rows
 hyprfetch --preset all          # every default module
-hyprfetch --fast                # near-instant render (~18 ms)
+hyprfetch --fast                # near-instant render (~33 ms)
 hyprfetch --no-icons            # plain labels, for fonts without Nerd Font glyphs
 hyprfetch --meters              # draw the usage bars after CPU/GPU/memory/swap
+hyprfetch --icon-images         # kitty only: draw kitty's own logo in the TERMINAL row
 hyprfetch --redact              # scrub account, host, IPs, SSID and serials before a screenshot
 hyprfetch --live                # animate in place until Ctrl+C (owns the screen)
 hyprfetch --logo-image me.png   # draw a PNG logo (kitty / ghostty / WezTerm)
@@ -146,7 +147,7 @@ hyprfetch --theme-file ~/.config/hyprfetch/themes/my-rice.toml
 A theme file changes only the appearance; the module set and per-module options come
 from your config, so you can share the look without sharing your setup.
 
-The screenshot at the top of this README shows the styled output: `key: value` rows next to the logo, a session title, and compact usage bars for CPU, GPU, memory and swap. The logo is the running distro's own mark, shown as its artwork was drawn — the density of `o`, `+` and `s` is what shades it. `--logo hypr-pixel` swaps in a `HYPRFETCH` wordmark if you prefer.
+The screenshot at the top of this README shows the default output: 17 rows in four groups — identity, hardware, Hyprland and the GTK theme — beside the running distro's own logo, shown as its artwork was drawn (the density of `o`, `+` and `s` is what shades it). The percentages carry the load colour; the `▰▰▱▱…` usage bars are one `--meters` away. `--logo hypr-pixel` swaps in a `HYPRFETCH` wordmark if you prefer.
 
 `--fast` keeps every module row but omits values that need a sampling window or an external command: CPU usage and bar, GPU usage and VRAM, audio device and volume, WiFi details and media players. Normal mode is unchanged; the same behavior is available as `fast = true` in the config.
 
@@ -190,18 +191,40 @@ The config lives at `~/.config/hyprfetch/config.toml`, or `$XDG_CONFIG_HOME/hypr
 ```toml
 version = 1
 
-# How the output is animated: "split", "lines", "wave" or "static".
+# How the output is animated: "split" (the logo skeleton grows first, then
+# the session rows light up), "lines" (one row after another), "wave" (the
+# logo lights up column by column) or "static" for no animation.
 animation = "split"
 
-# Skip expensive probes for a near-instant render (same as --fast).
-fast = false
+# Arcade styling is on by default; disable with --no-retro.
+retro = true
+
+# Nerd Font glyphs in front of every label. On by default; turn it off with
+# icons = false or --no-icons if the terminal font lacks the private-use glyphs.
+icons = true
+
+# Draw kitty's own logo (assets/icons/kitty.png) as a small inline image in the
+# TERMINAL row when running inside kitty, using the kitty graphics protocol.
+# Off by default: the Nerd Font glyph is used everywhere else and in
+# --color never output. Turn it on with icon_images = true or --icon-images.
+icon_images = false
+
+# Draw a PNG as the logo and place the rows beside it. Needs the kitty graphics
+# protocol (kitty, ghostty, WezTerm); elsewhere the text logo is used. Setting
+# this turns the arcade view off, because a picture and a HUD cannot share the
+# same space.
+# logo_image = "~/pictures/logo.png"
+# Maximum width in cells; 0 derives it from the number of rows.
+# logo_image_cols = 0
 
 [appearance]
 style = "split"
-palette = "hypr"
+palette = "arcade"
 color = "auto"
 plain = false
 color_bars = true
+# Draw the `▰▰▱▱…` usage bar after CPU/GPU/memory/swap rows.
+meters = false
 padding = 1
 separator = "  "
 
@@ -210,19 +233,12 @@ preset = "auto"
 
 [[modules]]
 name = "os"
-label = "Distro"
-
-[[modules]]
-name = "host"
 
 [[modules]]
 name = "kernel"
 
 [[modules]]
 name = "uptime"
-
-[[modules]]
-name = "packages"
 
 [[modules]]
 name = "shell"
@@ -244,102 +260,22 @@ name = "swap"
 
 [[modules]]
 name = "disk"
-mounts = ["/", "/home"]
 
 [[modules]]
 name = "battery"
-
-[[modules]]
-name = "locale"
-
-[[modules]]
-name = "network"
-
-[[modules]]
-name = "temperature"
-
-[[modules]]
-name = "audio"
-
-[[modules]]
-name = "datetime"
 
 [[modules]]
 name = "hyprland"
-show_runtime = false
-labels = { Workspace = "WS", Clients = "Windows", Focused = "Output" }
-
-[[modules]]
-name = "hypr-health"
-
-[[modules]]
-name = "hypr-instances"
-compact = true
-
-[[modules]]
-name = "hypr-splash"
-
-[[modules]]
-name = "hypr-active-window"
-compact = true
-
-[[modules]]
-name = "hypr-cursor"
-
-[[modules]]
-name = "hypr-workspaces"
-compact = true
-
-[[modules]]
-name = "hypr-monitors"
-compact = true
-
-[[modules]]
-name = "hypr-config"
-compact = true
-
-[[modules]]
-name = "hypr-rules"
-compact = true
-
-[[modules]]
-name = "hypr-devices"
-compact = true
-
-[[modules]]
-name = "hypr-binds"
-compact = true
-
-[[modules]]
-name = "hypr-shortcuts"
-compact = true
-
-[[modules]]
-name = "hypr-layouts"
-compact = true
-
-[[modules]]
-name = "hypr-layers"
-compact = true
 
 [[modules]]
 name = "theme"
-compact = false
-show_font = true
 
-[[modules]]
-name = "wallpaper"
-
-[[modules]]
-name = "hypr-ecosystem"
-compact = true
-# versions = true   # probe and show daemon versions (off by default: skips ~100ms of --version commands)
-
-[[plugins]]
-name = "battery"
-command = "sh"
-args = ["-c", "printf 'Battery\t88%%\n'"]
-timeout_ms = 1000
+# Command plugins are optional. Uncomment and customize when needed.
+# [[plugins]]
+# name = "music"
+# command = "printf"
+# args = ["Track=Lo-fi radio\n"]
+# timeout_ms = 1000
 ```
 
 The disk module reports the root file system by default; list the mount points you care about to report more:
@@ -424,7 +360,7 @@ screenshot. Everything else is diagnostics and is one flag away:
 
 ```bash
 hyprfetch --preset all       # every module
-hyprfetch --preset minimal   # 7 rows
+hyprfetch --preset minimal   # 7 modules, 11 rows
 hyprfetch -m os,cpu,gpu,hypr-rules,hypr-binds   # pick your own
 ```
 
@@ -464,10 +400,12 @@ Pick one with `--theme gruvbox`, list them with `--list-themes`, or set `palette
 
 ### Arcade / CRT look
 
-The default look is an ice-blue coin-op style: the `arcade` palette uses light blue
-`#8ecbff`, electric aqua `#7ef5e0` and ice white on a deep navy `#0a1020` screen. `retro`
-adds CRT-style `═` title rules and LED usage meters, while keeping the normal
-logo-left / rows-right fetch layout.
+The default look is an ice-blue coin-op style: the `arcade` palette uses electric cyan
+`#35d6ff`, aqua `#22f5c8` and ice white `#d6ecff` on a near-black navy `#08101e` screen
+(amber `#ffb86b` and red `#ff5f6d` only for load warnings). `retro` adds the bracketed
+`[LABEL]` tags, the hairline `─` rule under the title and the arcade title rule, while
+keeping the normal logo-left / rows-right fetch layout. The `▰▰▱▱…` usage meters are
+opt-in with `--meters` (or `meters = true`).
 
 ```bash
 hyprfetch --no-retro            # plain fetch look without the arcade touches
@@ -499,7 +437,7 @@ Alternate drawings of covered distros — numbered takes (`arch2`, `artix2`, `ma
 
 Distro logos are shown as they were drawn. The artwork comes from fastfetch (see `NOTICE`): its mix of `o`, `+`, `s` and slashes is deliberate shading, so the mark is passed through untouched and only the theme supplies the colour. Art you supply with `--logo-file` is likewise shown cell for cell. The distro logo itself is never replaced by a wordmark unless you ask for one.
 
-`--logo-file <path>` renders your own ASCII artwork with the same pixel-block treatment and active palette, so a personal logo works without adding it to the catalogue.
+`--logo-file <path>` renders your own ASCII artwork cell for cell with the active palette, so a personal logo works without adding it to the catalogue.
 
 </details>
 
@@ -558,7 +496,11 @@ that project by its community. hyprfetch adds the palette mapping, the
 Hyprland-specific modules and the arcade presentation; the artwork itself is
 not ours.
 
-The full attribution and the MIT license text are in [`NOTICE`](NOTICE).
+The kitty logo under `assets/icons/` is copied from
+[kitty](https://github.com/kovidgoyal/kitty) (`logo/kitty.png`, GPL-3.0) and is
+shown inline in kitty's TERMINAL row.
+
+The full attribution and license texts are in [`NOTICE`](NOTICE).
 
 
 ## License
