@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- New brand mark: `[hyprfetch]` — Space Grotesk Medium lettering traced to
+  outlines (no font dependency) between two cyan brackets, echoing the
+  `[LABEL]` tags the tool prints, on a deep-navy tile in the arcade palette.
+  `assets/hyprfetch-wordmark.svg` (420×112) replaces the dotted-triangle badge
+  and `assets/hyprfetch-icon.svg` (128²) is the square mark, used as the docs
+  favicon.
+
 - `--icon-images` (or `icon_images = true`) draws kitty's own logo
   (`assets/icons/kitty.png`, from the kitty repository) as an inline image in
   the TERMINAL row when running inside kitty: the PNG is transmitted once as a

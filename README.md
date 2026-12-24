@@ -1,7 +1,7 @@
 <div align="center">
   <!-- exact-text SVG wordmark, not a generated image -->
   <h1 style="margin:0;border:0;font-size:0;">
-    <img src="assets/hyprfetch-wordmark.svg" alt="hyprfetch" width="430" />
+    <img src="assets/hyprfetch-wordmark.svg" alt="hyprfetch" width="420" />
   </h1>
 
   <p><em>A Hyprland-native fetch utility — live session state, rice-aware details, terminal presentation.</em></p>
